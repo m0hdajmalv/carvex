@@ -998,20 +998,22 @@
             </div>
             <button type="button" data-close-modal="login-modal" class="w-8 h-8 rounded-full bg-slate-100 flex items-center justify-center text-slate-600"><i class="fa-solid fa-xmark"></i></button>
         </div>
+        <div class="grid grid-cols-2 gap-2 mb-3">
+            <button id="auth-mode-login" type="button" class="rounded-xl py-2 text-xs font-bold bg-emeraldUae-600 text-white">Login</button>
+            <button id="auth-mode-signup" type="button" class="rounded-xl py-2 text-xs font-bold bg-slate-100 text-slate-600">Create account</button>
+        </div>
         <form id="login-form" class="space-y-3">
             <div>
-                <label class="block text-[11px] font-bold text-slate-600 mb-1">Email or Phone Number</label>
-                <input id="login-identifier" type="text" required placeholder="name@email.com or +971 50..." class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2.5 text-xs outline-none focus:border-emeraldUae-600">
+                <label class="block text-[11px] font-bold text-slate-600 mb-1">Email address</label>
+                <input id="login-identifier" type="email" autocomplete="email" required placeholder="name@email.com" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2.5 text-xs outline-none focus:border-emeraldUae-600">
             </div>
             <div>
                 <label class="block text-[11px] font-bold text-slate-600 mb-1">Password</label>
-                <input id="login-password" type="password" required placeholder="Enter password" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2.5 text-xs outline-none focus:border-emeraldUae-600">
+                <input id="login-password" type="password" autocomplete="current-password" minlength="8" required placeholder="At least 8 characters" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2.5 text-xs outline-none focus:border-emeraldUae-600">
             </div>
-            <button type="submit" class="w-full bg-emeraldUae-600 hover:bg-emeraldUae-700 text-white font-bold text-sm py-3 rounded-xl shadow-md">Login / Sign Up</button>
+            <button id="auth-submit" type="submit" class="w-full bg-emeraldUae-600 hover:bg-emeraldUae-700 text-white font-bold text-sm py-3 rounded-xl shadow-md">Login</button>
+            <p id="auth-help" class="text-[10px] leading-relaxed text-slate-500">Use your CARVEX account email and password.</p>
         </form>
-        <button id="btn-demo-login" type="button" class="w-full mt-2.5 bg-slate-100 hover:bg-slate-200 text-slate-800 font-bold text-xs py-2.5 rounded-xl">
-            <i class="fa-solid fa-bolt text-emeraldUae-600 mr-1"></i> Quick Demo Login
-        </button>
     </div>
 </div>
 
@@ -1161,6 +1163,8 @@
     </div>
 </div>
 
+<!-- Supabase JS client -->
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <!-- ================= SINGLE CLEAN SCRIPT ================= -->
 <script>
 document.addEventListener('DOMContentLoaded', () => {
@@ -1168,8 +1172,14 @@ document.addEventListener('DOMContentLoaded', () => {
     const esc = s => String(s ?? '').replace(/[&<>"']/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
 
     const STORAGE_KEY = 'carvex_user_data_v1';
-    const LOGIN_KEY = 'carvex_logged_in';
     const LANG_KEY = 'carvex_lang';
+
+    // Browser-safe Supabase credentials: publishable key only. Never place a secret key here.
+    const SUPABASE_URL = 'https://ofipckugfkguuckrcnih.supabase.co';
+    const SUPABASE_PUBLISHABLE_KEY = 'sb_publishable_Dj3pM6ERImaRZd9n49dLbw_2hzbeOCX';
+    const supabaseClient = window.supabase?.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
+    let authMode = 'login';
+    let authUser = null;
 
     const I18N = {
         en: {
@@ -1341,7 +1351,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const blankUserData = () => ({
         firstName: '', lastName: '', dob: '', nationality: '', gender: '',
         emirate: '', street: '',
-        email: '', password: '', phone: '', biometric: false,
+        email: '', phone: '', biometric: false,
         avatarBase64: '', joinedDate: new Date().toLocaleDateString('en-GB', { month: 'short', year: 'numeric' }),
         social: { Google: false, Apple: false, Facebook: false }
     });
@@ -1360,7 +1370,7 @@ document.addEventListener('DOMContentLoaded', () => {
         try { localStorage.setItem(STORAGE_KEY, JSON.stringify(userData)); } catch {}
     }
 
-    let isLoggedIn = localStorage.getItem(LOGIN_KEY) === 'true';
+    let isLoggedIn = false;
     let currentLang = localStorage.getItem(LANG_KEY) === 'ar' ? 'ar' : 'en';
     let userData = loadUserData();
     let favorites = [1, 4];
@@ -1465,7 +1475,7 @@ document.addEventListener('DOMContentLoaded', () => {
         $('addr-street').value = userData.street || '';
         $('menu-city-select').value = userData.emirate || '';
         $('sec-email-input').value = userData.email || '';
-        $('sec-password-input').value = userData.password || '';
+        $('sec-password-input').value = ''; 
         $('acc-phone-input').value = userData.phone || '';
         $('sec-wa-display').textContent = userData.phone ? `+971 ${userData.phone}` : 'Not linked yet';
         $('sec-wa-display').className = userData.phone ? 'text-xs font-bold text-slate-900 mt-0.5' : 'text-xs font-bold text-slate-400 mt-0.5';
@@ -1480,7 +1490,6 @@ document.addEventListener('DOMContentLoaded', () => {
 
     function setLoggedInState(val) {
         isLoggedIn = Boolean(val);
-        try { localStorage.setItem(LOGIN_KEY, String(isLoggedIn)); } catch {}
         syncUserUI();
     }
 
@@ -2067,32 +2076,76 @@ document.addEventListener('DOMContentLoaded', () => {
         showToast('Your CARVEX ad is now live!');
     }
 
-    $('btn-menu-login-cta').addEventListener('click', () => openModal('login-modal'));
-    $('login-form').addEventListener('submit', e => {
+    function setAuthMode(mode) {
+        authMode = mode;
+        const signup = mode === 'signup';
+        $('auth-mode-login').className = `rounded-xl py-2 text-xs font-bold ${signup ? 'bg-slate-100 text-slate-600' : 'bg-emeraldUae-600 text-white'}`;
+        $('auth-mode-signup').className = `rounded-xl py-2 text-xs font-bold ${signup ? 'bg-emeraldUae-600 text-white' : 'bg-slate-100 text-slate-600'}`;
+        $('auth-submit').textContent = signup ? 'Create CARVEX account' : 'Login';
+        $('login-password').autocomplete = signup ? 'new-password' : 'current-password';
+        $('auth-help').textContent = signup
+            ? 'A confirmation email may be sent. Confirm your email, then log in to continue.'
+            : 'Use your CARVEX account email and password.';
+    }
+
+    $('auth-mode-login').addEventListener('click', () => setAuthMode('login'));
+    $('auth-mode-signup').addEventListener('click', () => setAuthMode('signup'));
+    $('btn-menu-login-cta').addEventListener('click', () => { setAuthMode('login'); openModal('login-modal'); });
+
+    $('login-form').addEventListener('submit', async e => {
         e.preventDefault();
-        const idVal = $('login-identifier').value.trim();
-        if (idVal.includes('@')) userData.email = idVal;
-        else userData.phone = idVal.replace(/^\+?971\s*/, '');
-        userData.password = $('login-password').value;
-        saveUserData();
-        setLoggedInState(true);
-        closeModal('login-modal');
-        e.target.reset();
-        if (pendingAdDraft) publishPendingAd();
-        else showToast('Logged in to CARVEX!');
-    });
-    $('btn-demo-login').addEventListener('click', () => {
-        if (!userData.firstName && !userData.lastName) {
-            userData.firstName = 'CARVEX';
-            userData.lastName = 'Member';
+        if (!supabaseClient) { showToast('Supabase client failed to load. Refresh and try again.'); return; }
+        const email = $('login-identifier').value.trim().toLowerCase();
+        const password = $('login-password').value;
+        const submit = $('auth-submit');
+        submit.disabled = true;
+        submit.textContent = authMode === 'signup' ? 'Creating account…' : 'Logging in…';
+        try {
+            let result;
+            if (authMode === 'signup') {
+                result = await supabaseClient.auth.signUp({
+                    email, password,
+                    options: { emailRedirectTo: window.location.origin + window.location.pathname }
+                });
+                if (result.error) throw result.error;
+                if (!result.data.session) {
+                    showToast('Account created. Check your email and confirm it, then log in.');
+                    setAuthMode('login');
+                    $('login-password').value = '';
+                    return;
+                }
+                authUser = result.data.user;
+                showToast('CARVEX account created successfully!');
+            } else {
+                result = await supabaseClient.auth.signInWithPassword({ email, password });
+                if (result.error) throw result.error;
+                authUser = result.data.user;
+                showToast('Logged in to CARVEX!');
+            }
+            userData.email = authUser.email || email;
+            userData.firstName = authUser.user_metadata?.first_name || userData.firstName || 'CARVEX';
+            userData.lastName = authUser.user_metadata?.last_name || userData.lastName || 'Member';
+            userData.joinedDate = userData.joinedDate || new Date().toLocaleDateString('en-GB', { month: 'short', year: 'numeric' });
             saveUserData();
+            setLoggedInState(true);
+            closeModal('login-modal');
+            e.target.reset();
+            if (pendingAdDraft) publishPendingAd();
+        } catch (err) {
+            console.error('CARVEX auth error:', err);
+            showToast(err.message || 'Authentication failed. Please try again.');
+        } finally {
+            submit.disabled = false;
+            setAuthMode(authMode);
         }
-        setLoggedInState(true);
-        closeModal('login-modal');
-        if (pendingAdDraft) publishPendingAd();
-        else showToast('Logged in as demo user');
     });
-    $('btn-menu-logout').addEventListener('click', () => {
+
+    $('btn-menu-logout').addEventListener('click', async () => {
+        if (supabaseClient) {
+            const { error } = await supabaseClient.auth.signOut();
+            if (error) { showToast(error.message); return; }
+        }
+        authUser = null;
         setLoggedInState(false);
         showToast('Logged out successfully');
     });
@@ -2212,11 +2265,13 @@ document.addEventListener('DOMContentLoaded', () => {
         userData.biometric = e.target.checked; saveUserData();
         showToast(e.target.checked ? 'Biometric login enabled' : 'Biometric login disabled');
     });
-    $('change-pw-form').addEventListener('submit', e => {
+    $('change-pw-form').addEventListener('submit', async e => {
         e.preventDefault();
         if ($('pw-new').value !== $('pw-confirm').value) { showToast('Passwords do not match'); return; }
-        userData.password = $('pw-new').value; saveUserData(); syncUserUI();
-        closeModal('password-modal'); e.target.reset(); showToast('Password saved!');
+        if (!supabaseClient || !isLoggedIn) { showToast('Please log in first.'); return; }
+        const { error } = await supabaseClient.auth.updateUser({ password: $('pw-new').value });
+        if (error) { showToast(error.message); return; }
+        closeModal('password-modal'); e.target.reset(); showToast('Password updated securely!');
     });
 
     // Global Event Delegation
@@ -2341,13 +2396,13 @@ document.addEventListener('DOMContentLoaded', () => {
         }
         if (e.target.closest('#btn-save-security')) {
             userData.email = $('sec-email-input').value.trim();
-            userData.password = $('sec-password-input').value;
-            saveUserData(); syncUserUI(); showToast('Security settings saved!'); return;
+            $('sec-password-input').value = '';
+            saveUserData(); syncUserUI(); showToast('Security settings saved. Use Change Password to update your password.'); return;
         }
         if (e.target.closest('#btn-delete-account')) { openModal('delete-account-modal'); return; }
         if (e.target.closest('#btn-confirm-delete-account')) {
-            userData = blankUserData(); saveUserData(); setLoggedInState(false);
-            closeModal('delete-account-modal'); switchTab('home'); showToast('Account cleared'); return;
+            showToast('Account deletion must be requested through CARVEX support for now.');
+            closeModal('delete-account-modal'); return;
         }
         const soc = e.target.closest('.social-link-btn');
         if (soc) {
@@ -2371,6 +2426,30 @@ document.addEventListener('DOMContentLoaded', () => {
 
         if (e.target.classList.contains('modal-backdrop')) e.target.classList.add('hidden');
     });
+
+    // Restore the real Supabase session on page load; localStorage demo flags are not trusted.
+    if (supabaseClient) {
+        supabaseClient.auth.getSession().then(({ data, error }) => {
+            if (error) { console.error(error); return; }
+            authUser = data.session?.user || null;
+            isLoggedIn = Boolean(authUser);
+            if (authUser) {
+                userData.email = authUser.email || '';
+                userData.firstName = authUser.user_metadata?.first_name || userData.firstName || 'CARVEX';
+                userData.lastName = authUser.user_metadata?.last_name || userData.lastName || 'Member';
+                saveUserData();
+            }
+            syncUserUI();
+        });
+        supabaseClient.auth.onAuthStateChange((_event, session) => {
+            authUser = session?.user || null;
+            isLoggedIn = Boolean(authUser);
+            if (authUser) userData.email = authUser.email || userData.email;
+            syncUserUI();
+        });
+    } else {
+        console.error('Supabase JS library unavailable.');
+    }
 
     // Boot
     renderHome();
