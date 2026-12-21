@@ -2141,15 +2141,17 @@ document.addEventListener('DOMContentLoaded', () => {
                     options: { emailRedirectTo: window.location.origin + window.location.pathname }
                 });
                 if (error) throw error;
-                // With Confirm email enabled Supabase intentionally returns no session until verification.
-                $('login-form').reset();
+                // When email confirmation is enabled, Supabase returns no session.
+                // Keep the email in the form so the customer does not need to type it again.
+                $('login-password').value = '';
                 $('login-password').type = 'password';
                 $('toggle-login-password').innerHTML = '<i class="fa-regular fa-eye"></i>';
                 $('toggle-login-password').setAttribute('aria-label', 'Show password');
+                $('toggle-login-password').setAttribute('aria-pressed', 'false');
                 setAuthMode('login');
                 if (!data.session) {
-                    showToast('Verification email sent. Open your inbox and verify your email before logging in.');
-                    $('auth-help').textContent = 'We sent a verification link to your email. Verify it, then enter your email and password to log in.';
+                    $('auth-help').textContent = `A verification link was sent to ${email}. Open that email, verify your account, then enter your password here to log in.`;
+                    showToast('Verification email sent. Please check your inbox.');
                     return;
                 }
                 authUser = data.user;
@@ -2171,6 +2173,8 @@ document.addEventListener('DOMContentLoaded', () => {
             $('login-form').reset();
             $('login-password').type = 'password';
             $('toggle-login-password').innerHTML = '<i class="fa-regular fa-eye"></i>';
+            $('toggle-login-password').setAttribute('aria-label', 'Show password');
+            $('toggle-login-password').setAttribute('aria-pressed', 'false');
             if (pendingAdDraft) publishPendingAd();
         } catch (err) {
             console.error('CARVEX auth error:', err);
@@ -2182,13 +2186,22 @@ document.addEventListener('DOMContentLoaded', () => {
     });
 
     $('btn-menu-logout').addEventListener('click', async () => {
-        if (supabaseClient) {
-            const { error } = await supabaseClient.auth.signOut();
-            if (error) { showToast(error.message); return; }
+        const logoutButton = $('btn-menu-logout');
+        logoutButton.disabled = true;
+        try {
+            if (!supabaseClient) throw new Error('Authentication service is unavailable. Please refresh and try again.');
+            const { error } = await supabaseClient.auth.signOut({ scope: 'local' });
+            if (error) throw error;
+            authUser = null;
+            setLoggedInState(false);
+            closeModal('login-modal');
+            showToast('Logged out successfully');
+        } catch (err) {
+            console.error('CARVEX logout error:', err);
+            showToast(err.message || 'Logout failed. Please try again.');
+        } finally {
+            logoutButton.disabled = false;
         }
-        authUser = null;
-        setLoggedInState(false);
-        showToast('Logged out successfully');
     });
 
     // Language switcher (strictly EN / AR)
