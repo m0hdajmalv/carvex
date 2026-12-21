@@ -114,6 +114,174 @@
         }
         .splash-sub-anim { opacity: 0; animation: taglineFade 0.6s ease-out 1.05s forwards; }
         .splash-tagline-anim { opacity: 0; animation: taglineFade 0.65s ease-out 1.45s forwards; }
+    
+        /* ============ CARVEX DESKTOP WEBSITE + RESPONSIVE LAYOUT ============ */
+        @media (min-width: 768px) {
+            html, body { min-height:100%; }
+            body {
+                display:block;
+                background:#f1f5f9;
+                color:#0f172a;
+            }
+            body > div.w-full {
+                width:100%;
+                max-width:none;
+                min-height:100vh;
+                margin:0;
+                overflow-x:clip;
+                overflow-y:visible;
+                box-shadow:none;
+                background:#f8fafc;
+            }
+            body > div.w-full > header {
+                position:sticky;
+                top:0;
+                min-height:78px;
+                padding:14px max(28px, calc((100vw - 1320px)/2));
+                gap:20px;
+            }
+            body > div.w-full > header > button:first-child span {
+                font-size:26px;
+            }
+            body > div.w-full > header > div {
+                max-width:760px;
+                padding:12px 18px;
+                border-radius:14px;
+            }
+            body > div.w-full > header input { font-size:14px; }
+            body > div.w-full > header > button:not(:first-child) {
+                width:44px;
+                height:44px;
+            }
+
+            body > div.w-full > main {
+                width:min(1320px, calc(100% - 64px));
+                margin:0 auto;
+                padding:30px 0 120px;
+            }
+            body > div.w-full > main > section {
+                padding:0;
+                margin:0 auto 28px;
+                gap:24px;
+            }
+            #view-home > div:first-child {
+                min-height:260px;
+                padding:42px 48px;
+                border-radius:26px;
+                display:flex;
+                align-items:center;
+            }
+            #view-home > div:first-child h1 {
+                max-width:760px;
+                font-size:clamp(30px, 3vw, 44px);
+                line-height:1.15;
+                margin-top:18px;
+            }
+            #view-home > div:first-child p {
+                max-width:680px;
+                font-size:15px;
+                margin-top:12px;
+            }
+            #view-home > div:first-child button {
+                font-size:14px;
+                padding:12px 20px;
+                margin-top:22px;
+            }
+            #view-home h2 { font-size:20px; }
+            #home-categories-grid {
+                grid-template-columns:repeat(3,minmax(0,1fr));
+                gap:18px;
+            }
+            #home-featured-list,
+            #search-results-list,
+            #favorites-list {
+                display:grid;
+                grid-template-columns:repeat(3,minmax(0,1fr));
+                gap:20px;
+            }
+            #home-featured-list > *,
+            #search-results-list > *,
+            #favorites-list > * { min-width:0; }
+
+            /* Desktop navigation: horizontal site navigation instead of phone dock */
+            #main-bottom-nav {
+                position:sticky;
+                top:78px;
+                bottom:auto;
+                left:auto;
+                transform:none;
+                width:100%;
+                max-width:none;
+                min-height:62px;
+                z-index:35;
+                justify-content:center;
+                align-items:center;
+                gap:clamp(28px, 5vw, 76px);
+                padding:10px 24px;
+                border-top:0;
+                border-bottom:1px solid #e2e8f0;
+                box-shadow:0 5px 18px rgba(15,23,42,.05);
+                background:rgba(255,255,255,.97);
+                backdrop-filter:blur(14px);
+            }
+            #main-bottom-nav .nav-btn {
+                display:flex;
+                flex-direction:row;
+                align-items:center;
+                gap:9px;
+                padding:9px 13px;
+                margin:0;
+                border-radius:12px;
+                white-space:nowrap;
+            }
+            #main-bottom-nav .nav-btn i { font-size:16px; }
+            #main-bottom-nav .nav-btn span { font-size:13px; }
+            #main-bottom-nav .nav-btn[data-tab="post"] > span:first-child {
+                width:34px;
+                height:34px;
+                border-radius:10px;
+                font-size:15px;
+                box-shadow:none;
+                ring:0;
+            }
+            #main-bottom-nav .nav-btn[data-tab="post"] > span:last-child { margin:0; }
+
+            /* Wider content for secondary screens */
+            #view-category, #view-search, #view-favorites, #view-post,
+            #view-chat, #view-menu, #view-profile, #view-account-settings,
+            #view-notification-settings, #view-security {
+                max-width:1120px;
+            }
+            #view-post form, #view-post #post-step2-wrap,
+            #view-profile > div, #view-account-settings > div,
+            #view-security > div { max-width:900px; }
+            #view-chat #chat-threads-list { max-width:1000px; }
+            .az-scroller-sidebar { right:12px; }
+            html[dir="rtl"] .az-scroller-sidebar { left:12px; }
+        }
+
+        @media (min-width: 1200px) {
+            #home-categories-grid { grid-template-columns:repeat(3,minmax(0,1fr)); }
+            #home-featured-list,
+            #search-results-list,
+            #favorites-list { grid-template-columns:repeat(3,minmax(0,1fr)); }
+            body > div.w-full > main { width:min(1320px, calc(100% - 96px)); }
+        }
+
+        @media (min-width: 768px) and (max-width: 950px) {
+            body > div.w-full > main { width:calc(100% - 40px); }
+            #home-featured-list,
+            #search-results-list,
+            #favorites-list { grid-template-columns:repeat(2,minmax(0,1fr)); }
+            #main-bottom-nav { gap:16px; }
+            #main-bottom-nav .nav-btn { padding:8px; }
+        }
+
+        @media (max-width: 767px) {
+            /* Keep the current compact app-like layout on phones */
+            body > div.w-full { max-width:430px; }
+        }
+
     </style>
 </head>
 <body class="min-h-screen flex justify-center">
