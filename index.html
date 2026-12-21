@@ -1009,7 +1009,10 @@
             </div>
             <div>
                 <label class="block text-[11px] font-bold text-slate-600 mb-1">Password</label>
-                <input id="login-password" type="password" autocomplete="current-password" minlength="8" required placeholder="At least 8 characters" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2.5 text-xs outline-none focus:border-emeraldUae-600">
+                <div class="relative">
+                    <input id="login-password" type="password" autocomplete="current-password" minlength="8" required placeholder="At least 8 characters" class="w-full bg-slate-50 border border-slate-200 rounded-xl pl-3 pr-11 py-2.5 text-xs outline-none focus:border-emeraldUae-600">
+                    <button id="toggle-login-password" type="button" aria-label="Show password" aria-pressed="false" class="absolute right-2 top-1/2 -translate-y-1/2 w-8 h-8 rounded-lg text-slate-500 hover:bg-slate-200 flex items-center justify-center"><i class="fa-regular fa-eye"></i></button>
+                </div>
             </div>
             <button id="auth-submit" type="submit" class="w-full bg-emeraldUae-600 hover:bg-emeraldUae-700 text-white font-bold text-sm py-3 rounded-xl shadow-md">Login</button>
             <p id="auth-help" class="text-[10px] leading-relaxed text-slate-500">Use your CARVEX account email and password.</p>
@@ -1356,18 +1359,30 @@ document.addEventListener('DOMContentLoaded', () => {
         social: { Google: false, Apple: false, Facebook: false }
     });
 
-    function loadUserData() {
+    function userStorageKey(userId) { return `${STORAGE_KEY}:${userId}`; }
+
+    function loadUserData(userId = null) {
         try {
-            const raw = localStorage.getItem(STORAGE_KEY);
-            if (!raw) return blankUserData();
-            return { ...blankUserData(), ...JSON.parse(raw) };
+            // Profile data is isolated per authenticated account. Never show one user's data to another.
+            const scopedRaw = userId ? localStorage.getItem(userStorageKey(userId)) : null;
+            if (scopedRaw) return { ...blankUserData(), ...JSON.parse(scopedRaw) };
+            // One-time migration of the previous version's local profile to the first signed-in account.
+            const legacyRaw = userId ? localStorage.getItem(STORAGE_KEY) : null;
+            if (legacyRaw) {
+                const migrated = { ...blankUserData(), ...JSON.parse(legacyRaw) };
+                localStorage.setItem(userStorageKey(userId), JSON.stringify(migrated));
+                localStorage.removeItem(STORAGE_KEY);
+                return migrated;
+            }
+            return blankUserData();
         } catch {
             return blankUserData();
         }
     }
 
     function saveUserData() {
-        try { localStorage.setItem(STORAGE_KEY, JSON.stringify(userData)); } catch {}
+        if (!authUser?.id) return;
+        try { localStorage.setItem(userStorageKey(authUser.id), JSON.stringify(userData)); } catch {}
     }
 
     let isLoggedIn = false;
@@ -1490,6 +1505,16 @@ document.addEventListener('DOMContentLoaded', () => {
 
     function setLoggedInState(val) {
         isLoggedIn = Boolean(val);
+        if (isLoggedIn && authUser?.id) {
+            userData = loadUserData(authUser.id);
+            userData.email = authUser.email || userData.email;
+            userData.firstName = authUser.user_metadata?.first_name || userData.firstName;
+            userData.lastName = authUser.user_metadata?.last_name || userData.lastName;
+            saveUserData();
+        } else {
+            // Clear the previous account's details and avatar from the live UI on logout.
+            userData = blankUserData();
+        }
         syncUserUI();
     }
 
@@ -2092,6 +2117,15 @@ document.addEventListener('DOMContentLoaded', () => {
     $('auth-mode-signup').addEventListener('click', () => setAuthMode('signup'));
     $('btn-menu-login-cta').addEventListener('click', () => { setAuthMode('login'); openModal('login-modal'); });
 
+    $('toggle-login-password').addEventListener('click', () => {
+        const input = $('login-password');
+        const showing = input.type === 'password';
+        input.type = showing ? 'text' : 'password';
+        $('toggle-login-password').innerHTML = showing ? '<i class="fa-regular fa-eye-slash"></i>' : '<i class="fa-regular fa-eye"></i>';
+        $('toggle-login-password').setAttribute('aria-label', showing ? 'Hide password' : 'Show password');
+        $('toggle-login-password').setAttribute('aria-pressed', String(showing));
+    });
+
     $('login-form').addEventListener('submit', async e => {
         e.preventDefault();
         if (!supabaseClient) { showToast('Supabase client failed to load. Refresh and try again.'); return; }
@@ -2101,35 +2135,42 @@ document.addEventListener('DOMContentLoaded', () => {
         submit.disabled = true;
         submit.textContent = authMode === 'signup' ? 'Creating account…' : 'Logging in…';
         try {
-            let result;
             if (authMode === 'signup') {
-                result = await supabaseClient.auth.signUp({
+                const { data, error } = await supabaseClient.auth.signUp({
                     email, password,
                     options: { emailRedirectTo: window.location.origin + window.location.pathname }
                 });
-                if (result.error) throw result.error;
-                if (!result.data.session) {
-                    showToast('Account created. Check your email and confirm it, then log in.');
-                    setAuthMode('login');
-                    $('login-password').value = '';
+                if (error) throw error;
+                // With Confirm email enabled Supabase intentionally returns no session until verification.
+                $('login-form').reset();
+                $('login-password').type = 'password';
+                $('toggle-login-password').innerHTML = '<i class="fa-regular fa-eye"></i>';
+                $('toggle-login-password').setAttribute('aria-label', 'Show password');
+                setAuthMode('login');
+                if (!data.session) {
+                    showToast('Verification email sent. Open your inbox and verify your email before logging in.');
+                    $('auth-help').textContent = 'We sent a verification link to your email. Verify it, then enter your email and password to log in.';
                     return;
                 }
-                authUser = result.data.user;
-                showToast('CARVEX account created successfully!');
+                authUser = data.user;
+                showToast('Account created and verified. Welcome to CARVEX!');
             } else {
-                result = await supabaseClient.auth.signInWithPassword({ email, password });
-                if (result.error) throw result.error;
-                authUser = result.data.user;
+                const { data, error } = await supabaseClient.auth.signInWithPassword({ email, password });
+                if (error) {
+                    const msg = String(error.message || '').toLowerCase();
+                    if (msg.includes('email not confirmed') || msg.includes('email_not_confirmed')) {
+                        throw new Error('Please verify your email using the link we sent before logging in.');
+                    }
+                    throw error;
+                }
+                authUser = data.user;
                 showToast('Logged in to CARVEX!');
             }
-            userData.email = authUser.email || email;
-            userData.firstName = authUser.user_metadata?.first_name || userData.firstName || 'CARVEX';
-            userData.lastName = authUser.user_metadata?.last_name || userData.lastName || 'Member';
-            userData.joinedDate = userData.joinedDate || new Date().toLocaleDateString('en-GB', { month: 'short', year: 'numeric' });
-            saveUserData();
             setLoggedInState(true);
             closeModal('login-modal');
-            e.target.reset();
+            $('login-form').reset();
+            $('login-password').type = 'password';
+            $('toggle-login-password').innerHTML = '<i class="fa-regular fa-eye"></i>';
             if (pendingAdDraft) publishPendingAd();
         } catch (err) {
             console.error('CARVEX auth error:', err);
@@ -2427,25 +2468,16 @@ document.addEventListener('DOMContentLoaded', () => {
         if (e.target.classList.contains('modal-backdrop')) e.target.classList.add('hidden');
     });
 
-    // Restore the real Supabase session on page load; localStorage demo flags are not trusted.
+    // Restore the real Supabase session and load only that account's saved profile.
     if (supabaseClient) {
         supabaseClient.auth.getSession().then(({ data, error }) => {
             if (error) { console.error(error); return; }
             authUser = data.session?.user || null;
-            isLoggedIn = Boolean(authUser);
-            if (authUser) {
-                userData.email = authUser.email || '';
-                userData.firstName = authUser.user_metadata?.first_name || userData.firstName || 'CARVEX';
-                userData.lastName = authUser.user_metadata?.last_name || userData.lastName || 'Member';
-                saveUserData();
-            }
-            syncUserUI();
+            setLoggedInState(Boolean(authUser));
         });
         supabaseClient.auth.onAuthStateChange((_event, session) => {
             authUser = session?.user || null;
-            isLoggedIn = Boolean(authUser);
-            if (authUser) userData.email = authUser.email || userData.email;
-            syncUserUI();
+            setLoggedInState(Boolean(authUser));
         });
     } else {
         console.error('Supabase JS library unavailable.');
