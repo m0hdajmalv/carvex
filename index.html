@@ -1,0 +1,2194 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>CARVEX — UAE Motors Classifieds</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: { sans: ['Inter', 'sans-serif'] },
+                    colors: {
+                        emeraldUae: { 50: '#ecfdf5', 100: '#d1fae5', 200: '#a7f3d0', 500: '#10b981', 600: '#059669', 700: '#047857', 800: '#065f46' },
+                        redUae: { 50: '#fef2f2', 100: '#fee2e2', 200: '#fecaca', 500: '#ef4444', 600: '#dc2626', 700: '#b91c1c' }
+                    }
+                }
+            }
+        };
+    </script>
+    <style>
+        body { font-family: 'Inter', sans-serif; background: #e2e8f0; -webkit-tap-highlight-color: transparent; }
+        .no-scrollbar::-webkit-scrollbar { display: none; }
+        .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+        .modal-backdrop { background: rgba(15, 23, 42, 0.55); backdrop-filter: blur(2px); }
+        @keyframes slideUp { from { transform: translateY(24px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
+        .animate-slide-up { animation: slideUp 0.22s ease-out forwards; }
+        @keyframes pulseRing {
+            0% { box-shadow: 0 0 0 0 rgba(220, 38, 38, 0.55); }
+            70% { box-shadow: 0 0 0 12px rgba(220, 38, 38, 0); }
+            100% { box-shadow: 0 0 0 0 rgba(220, 38, 38, 0); }
+        }
+        .recording-pulse { animation: pulseRing 1.3s infinite; }
+        .az-scroller-sidebar {
+            position: fixed;
+            right: max(4px, calc(50% - 211px));
+            top: 52%;
+            transform: translateY(-50%);
+            z-index: 35;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            background: rgba(255, 255, 255, 0.94);
+            border: 1px solid #e2e8f0;
+            border-radius: 9999px;
+            padding: 4px 2px;
+            box-shadow: 0 4px 12px rgba(15, 23, 42, 0.08);
+            user-select: none;
+            touch-action: none;
+        }
+        html[dir="rtl"] .az-scroller-sidebar {
+            right: auto;
+            left: max(4px, calc(50% - 211px));
+        }
+        .az-letter-btn {
+            font-size: 9px;
+            font-weight: 800;
+            line-height: 13px;
+            width: 16px;
+            height: 13px;
+            text-align: center;
+            color: #047857;
+            border-radius: 4px;
+            cursor: pointer;
+        }
+        .az-letter-btn:hover, .az-letter-btn.active { background: #059669; color: #fff; }
+        .az-sticky-header { position: sticky; top: 64px; z-index: 15; }
+
+        /* ============ CARVEX SPLASH SCREEN ANIMATIONS ============ */
+        #carvex-splash {
+            background: radial-gradient(circle at 50% 34%, rgba(0, 229, 255, 0.16) 0%, #0a1a36 42%, #020817 100%);
+            transition: opacity 0.65s ease, visibility 0.65s ease;
+        }
+        #carvex-splash.splash-hidden {
+            opacity: 0;
+            visibility: hidden;
+            pointer-events: none;
+        }
+        @keyframes emblemIn {
+            0% { opacity: 0; transform: scale(0.84) translateY(14px); }
+            100% { opacity: 1; transform: scale(1) translateY(0); }
+        }
+        @keyframes arcDraw {
+            0% { stroke-dashoffset: 380; opacity: 0; }
+            100% { stroke-dashoffset: 0; opacity: 1; }
+        }
+        @keyframes headlightGlow {
+            0%, 100% { filter: drop-shadow(0 0 6px #00e5ff) drop-shadow(0 0 14px rgba(0,229,255,0.65)); opacity: 0.92; }
+            50% { filter: drop-shadow(0 0 12px #00e5ff) drop-shadow(0 0 24px rgba(0,229,255,0.95)); opacity: 1; }
+        }
+        @keyframes wordmarkRise {
+            0% { opacity: 0; transform: translateY(18px) skewX(-6deg); letter-spacing: 0.14em; }
+            100% { opacity: 1; transform: translateY(0) skewX(-6deg); letter-spacing: 0.04em; }
+        }
+        @keyframes shimmerSweep {
+            0% { transform: translateX(-120%) skewX(-20deg); }
+            100% { transform: translateX(220%) skewX(-20deg); }
+        }
+        @keyframes taglineFade {
+            0% { opacity: 0; transform: translateY(8px); }
+            100% { opacity: 1; transform: translateY(0); }
+        }
+        .splash-emblem-anim { animation: emblemIn 0.85s cubic-bezier(0.22, 1, 0.36, 1) forwards; }
+        .splash-arc-anim { stroke-dasharray: 380; stroke-dashoffset: 380; animation: arcDraw 1.05s ease-out 0.15s forwards; }
+        .splash-headlight { animation: headlightGlow 1.6s ease-in-out infinite; }
+        .splash-wordmark-anim { opacity: 0; animation: wordmarkRise 0.7s cubic-bezier(0.22, 1, 0.36, 1) 0.55s forwards; }
+        .splash-shimmer {
+            position: absolute; inset: 0; pointer-events: none;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.5), transparent);
+            width: 45%;
+            animation: shimmerSweep 1.2s ease-in-out 1.15s forwards;
+        }
+        .splash-sub-anim { opacity: 0; animation: taglineFade 0.6s ease-out 1.05s forwards; }
+        .splash-tagline-anim { opacity: 0; animation: taglineFade 0.65s ease-out 1.45s forwards; }
+    </style>
+</head>
+<body class="min-h-screen flex justify-center">
+
+<!-- Mobile-first App Shell -->
+<div class="w-full max-w-[430px] min-h-screen bg-slate-50 relative flex flex-col shadow-2xl overflow-x-hidden">
+
+    <!-- ============ ANIMATED CARVEX SPLASH SCREEN ============ -->
+    <div id="carvex-splash" class="fixed inset-0 z-[100] flex flex-col items-center justify-center px-6 text-white select-none">
+        <button id="btn-skip-splash" type="button" class="absolute top-5 right-5 z-20 px-3.5 py-1.5 rounded-full bg-white/10 hover:bg-white/20 border border-white/20 text-[11px] font-bold tracking-wide text-slate-100 backdrop-blur transition">
+            Skip <i class="fa-solid fa-forward text-[9px] ml-1"></i>
+        </button>
+
+        <!-- Custom Inline SVG CARVEX Logo Emblem -->
+        <div class="splash-emblem-anim w-full max-w-[300px] flex flex-col items-center">
+            <svg viewBox="0 0 320 175" class="w-full h-auto overflow-visible" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="CARVEX Logo Emblem">
+                <defs>
+                    <linearGradient id="skylineGlow" x1="0" y1="0" x2="0" y2="1">
+                        <stop offset="0%" stop-color="#f59e0b" stop-opacity="0.55"/>
+                        <stop offset="100%" stop-color="#0a1a36" stop-opacity="0"/>
+                    </linearGradient>
+                    <linearGradient id="carBodyGrad" x1="0" y1="0" x2="1" y2="1">
+                        <stop offset="0%" stop-color="#1e293b"/>
+                        <stop offset="55%" stop-color="#020817"/>
+                        <stop offset="100%" stop-color="#0f172a"/>
+                    </linearGradient>
+                    <linearGradient id="cyanLed" x1="0" y1="0" x2="1" y2="0">
+                        <stop offset="0%" stop-color="#00e5ff"/>
+                        <stop offset="100%" stop-color="#7dd3fc"/>
+                    </linearGradient>
+                </defs>
+
+                <!-- Subtle Golden Dubai Skyline Glow -->
+                <ellipse cx="160" cy="118" rx="115" ry="38" fill="url(#skylineGlow)"/>
+                <g fill="#f59e0b" fill-opacity="0.28">
+                    <rect x="78" y="88" width="12" height="36" rx="1"/>
+                    <rect x="94" y="76" width="14" height="48" rx="1"/>
+                    <rect x="112" y="92" width="10" height="32" rx="1"/>
+                    <!-- Burj Khalifa silhouette -->
+                    <polygon points="160,34 163,68 166,124 154,124 157,68"/>
+                    <rect x="194" y="82" width="12" height="42" rx="1"/>
+                    <rect x="210" y="74" width="15" height="50" rx="1"/>
+                    <rect x="229" y="90" width="11" height="34" rx="1"/>
+                </g>
+
+                <!-- Dynamic Swooping UAE Flag Arc -->
+                <path class="splash-arc-anim" d="M 48 118 C 68 28, 224 10, 274 96" fill="none" stroke="#ef4444" stroke-width="10" stroke-linecap="round"/>
+                <path class="splash-arc-anim" d="M 54 114 C 78 36, 220 20, 268 100" fill="none" stroke="#16a34a" stroke-width="7" stroke-linecap="round"/>
+                <path class="splash-arc-anim" d="M 62 110 C 88 45, 214 32, 262 104" fill="none" stroke="#ffffff" stroke-width="5" stroke-linecap="round"/>
+                <path class="splash-arc-anim" d="M 70 107 C 98 54, 208 42, 256 108" fill="none" stroke="#0f172a" stroke-width="4" stroke-linecap="round"/>
+
+                <!-- Sleek Futuristic Sports Car Silhouette -->
+                <path d="M 56 138 Q 78 108 114 96 Q 160 76 212 96 Q 248 108 266 138 Q 268 148 252 150 L 68 150 Q 52 148 56 138 Z" fill="url(#carBodyGrad)" stroke="#38bdf8" stroke-opacity="0.45" stroke-width="1.5"/>
+                <!-- Windshield highlight -->
+                <path d="M 108 98 Q 160 80 212 98 Q 192 106 160 106 Q 128 106 108 98 Z" fill="#0ea5e9" fill-opacity="0.28"/>
+                <!-- Glowing Cyan Hood Lines -->
+                <path d="M 96 122 Q 160 112 224 122" fill="none" stroke="#00e5ff" stroke-opacity="0.5" stroke-width="1.5"/>
+                <!-- Left & Right Cyan LED Headlights -->
+                <path class="splash-headlight" d="M 70 131 L 106 127 L 114 134 L 74 137 Z" fill="url(#cyanLed)"/>
+                <path class="splash-headlight" d="M 250 131 L 214 127 L 206 134 L 246 137 Z" fill="url(#cyanLed)"/>
+                <!-- Front Grille Accent -->
+                <path d="M 126 138 L 194 138 L 186 146 L 134 146 Z" fill="#020617" stroke="#00e5ff" stroke-opacity="0.55" stroke-width="1"/>
+            </svg>
+        </div>
+
+        <!-- CARVEX Metallic Wordmark with Shimmer -->
+        <div class="relative overflow-hidden px-3 py-1 mt-1 splash-wordmark-anim">
+            <div class="splash-shimmer"></div>
+            <h1 class="text-[44px] font-black italic leading-none tracking-wider select-none">
+                <span class="bg-gradient-to-b from-white via-slate-100 to-slate-400 bg-clip-text text-transparent">CARVE</span><span class="bg-gradient-to-b from-[#7dd3fc] via-[#00e5ff] to-[#0284c7] bg-clip-text text-transparent drop-shadow-[0_0_12px_rgba(0,229,255,0.65)]">X</span>
+            </h1>
+        </div>
+
+        <!-- Subtitle -->
+        <p class="splash-sub-anim text-[11px] font-semibold text-slate-200 tracking-[0.28em] uppercase mt-2">
+            UAE Used Cars Marketplace
+        </p>
+
+        <!-- Divider with Slanted UAE Flag Ribbon -->
+        <div class="splash-sub-anim flex items-center justify-center gap-3 w-56 my-3.5">
+            <div class="h-px flex-1 bg-gradient-to-r from-transparent via-cyan-400/60 to-cyan-400/90"></div>
+            <div class="w-9 h-3.5 rounded-[2px] overflow-hidden flex shadow-md ring-1 ring-white/25 -skew-x-12">
+                <div class="w-2.5 bg-red-600"></div>
+                <div class="flex-1 flex flex-col">
+                    <div class="flex-1 bg-emerald-600"></div>
+                    <div class="flex-1 bg-white"></div>
+                    <div class="flex-1 bg-slate-950"></div>
+                </div>
+            </div>
+            <div class="h-px flex-1 bg-gradient-to-l from-transparent via-cyan-400/60 to-cyan-400/90"></div>
+        </div>
+
+        <!-- Animated Tagline -->
+        <p class="splash-tagline-anim text-base font-extrabold italic tracking-wide text-white">
+            Buy<span class="text-[#00e5ff]">.</span> Sell<span class="text-[#00e5ff]">.</span> Drive<span class="text-[#00e5ff]">.</span>
+        </p>
+    </div>
+
+    <!-- 1. STICKY TOP BAR: Dark Navy CARVEX Header + Search + Voice AI Assistant + Notification Bell -->
+    <header class="sticky top-0 z-40 bg-[#071426] border-b border-cyan-500/20 px-3 py-2.5 flex items-center gap-2 shadow-md">
+        <!-- Compact CARVEX Logo Badge (Tap to Replay Splash Intro) -->
+        <button id="btn-replay-splash" type="button" title="Replay CARVEX Intro" aria-label="CARVEX Logo — Replay Intro" class="shrink-0 flex items-center px-1 py-1 rounded-xl hover:bg-white/10 active:scale-95 transition">
+            <span class="text-[15px] font-black italic tracking-tight leading-none">
+                <span class="text-white">CARVE</span><span class="text-[#00e5ff]">X</span>
+            </span>
+        </button>
+
+        <div class="flex-1 flex items-center bg-white/10 border border-white/15 rounded-2xl px-2.5 py-2 focus-within:border-[#00e5ff] focus-within:bg-white/15 transition min-w-0">
+            <button id="btn-global-search" type="button" aria-label="Search" class="text-cyan-200 hover:text-[#00e5ff] ltr:mr-2 rtl:ml-2 shrink-0">
+                <i class="fa-solid fa-magnifying-glass text-xs"></i>
+            </button>
+            <input id="global-search-input" type="search" data-i18n-placeholder="searchPlaceholder" placeholder="Search cars, bikes, plates..." class="w-full bg-transparent text-xs font-medium text-white placeholder-slate-300/75 outline-none">
+        </div>
+        <!-- Compact Voice AI Assistant Button -->
+        <button id="btn-open-ai" type="button" aria-label="CARVEX AI Voice Assistant" title="CARVEX AI Voice Assistant" class="w-9 h-9 rounded-2xl bg-gradient-to-br from-[#00e5ff] to-cyan-600 text-[#071426] flex items-center justify-center shadow-md hover:brightness-110 shrink-0 active:scale-95 transition">
+            <i class="fa-solid fa-microphone-lines text-sm"></i>
+        </button>
+        <!-- Notification Bell -->
+        <button id="btn-open-notifications" type="button" aria-label="Notifications" class="relative w-9 h-9 rounded-2xl bg-white/10 border border-white/15 flex items-center justify-center text-white hover:bg-white/20 shrink-0">
+            <i class="fa-regular fa-bell text-sm"></i>
+            <span id="notif-badge" class="absolute top-1.5 right-1.5 w-2 h-2 bg-redUae-500 rounded-full ring-2 ring-[#071426]"></span>
+        </button>
+    </header>
+
+    <!-- MAIN CONTENT AREA -->
+    <main class="flex-1 pb-24">
+
+        <!-- ============ VIEW: HOME ============ -->
+        <section id="view-home" class="view-section px-3.5 pt-3.5 space-y-4">
+            <!-- Hero Banner -->
+            <div class="bg-gradient-to-br from-slate-900 via-slate-800 to-emeraldUae-800 rounded-3xl p-4 text-white shadow-lg relative overflow-hidden">
+                <div class="relative z-10">
+                    <div class="flex items-center justify-between">
+                        <span class="text-xs font-black tracking-[0.22em] text-emeraldUae-200">CARVEX</span>
+                        <span class="inline-flex items-center gap-1 bg-emeraldUae-500/20 border border-emeraldUae-200/30 text-emeraldUae-100 text-[10px] font-bold px-2.5 py-0.5 rounded-full">
+                            <i class="fa-solid fa-bolt text-emeraldUae-200"></i> <span data-i18n="freeLaunch">FREE LAUNCH OFFER</span>
+                        </span>
+                    </div>
+                    <h1 data-i18n="heroTitle" class="text-lg font-extrabold mt-2 leading-tight">Buy, Sell &amp; Rent Across<br>All 7 Emirates</h1>
+                    <p data-i18n="heroSub" class="text-[11px] text-slate-200 mt-1">Zero listing fees during launch. Verified UAE dealers &amp; private sellers.</p>
+                    <button type="button" data-tab-jump="post" class="mt-3 bg-emeraldUae-500 hover:bg-emeraldUae-600 text-white text-xs font-bold px-4 py-2 rounded-xl shadow">
+                        <i class="fa-solid fa-plus ltr:mr-1 rtl:ml-1"></i> <span data-i18n="placeFreeAd">Place Free Ad</span>
+                    </button>
+                </div>
+                <i class="fa-solid fa-car-side absolute ltr:-right-4 rtl:-left-4 -bottom-4 text-7xl text-white/10"></i>
+            </div>
+
+            <!-- 9 Motors Categories Grid -->
+            <div>
+                <div class="flex items-center justify-between mb-2.5">
+                    <h2 data-i18n="motorsTitle" class="text-sm font-extrabold text-slate-900">Motors Classifieds</h2>
+                    <span data-i18n="nineCategories" class="text-[11px] font-semibold text-emeraldUae-700">9 Categories</span>
+                </div>
+                <div id="home-categories-grid" class="grid grid-cols-3 gap-2.5"></div>
+            </div>
+
+            <!-- Featured Listings -->
+            <div>
+                <div class="flex items-center justify-between mb-2.5">
+                    <h2 data-i18n="featuredTitle" class="text-sm font-extrabold text-slate-900">Featured in UAE</h2>
+                    <button type="button" id="btn-home-view-all" data-i18n="viewAll" class="text-[11px] font-bold text-emeraldUae-700">View All</button>
+                </div>
+                <div id="home-featured-list" class="space-y-3"></div>
+            </div>
+        </section>
+
+        <!-- ============ VIEW: GLOBAL SEARCH RESULTS ============ -->
+        <section id="view-search" class="view-section hidden px-3.5 pt-3.5 space-y-3">
+            <div class="flex items-center gap-2.5">
+                <button type="button" data-tab-jump="home" class="w-9 h-9 rounded-xl bg-white border border-slate-200 flex items-center justify-center text-slate-700 shadow-sm shrink-0">
+                    <i class="fa-solid fa-arrow-left text-sm"></i>
+                </button>
+                <div class="min-w-0">
+                    <p id="search-results-heading" class="text-sm font-extrabold text-slate-900 truncate">Browsing results</p>
+                    <p id="search-results-count" class="text-[11px] text-slate-500">0 listings found</p>
+                </div>
+            </div>
+            <div id="search-results-list" class="space-y-3"></div>
+        </section>
+
+        <!-- ============ VIEW: CATEGORY BROWSING ============ -->
+        <section id="view-category" class="view-section hidden px-3.5 pt-3.5 space-y-3">
+            <div class="flex items-center gap-2.5">
+                <button type="button" id="btn-cat-back" class="w-9 h-9 rounded-xl bg-white border border-slate-200 flex items-center justify-center text-slate-700 shadow-sm shrink-0">
+                    <i class="fa-solid fa-arrow-left text-sm"></i>
+                </button>
+                <div class="min-w-0 flex-1">
+                    <h1 id="cat-title" class="text-base font-extrabold text-slate-900 truncate">Category</h1>
+                    <p id="cat-subtitle" class="text-[11px] text-slate-500 truncate">Explore UAE listings</p>
+                </div>
+            </div>
+
+            <div class="flex items-center bg-white border border-slate-200 rounded-2xl px-3 py-2 shadow-sm">
+                <i class="fa-solid fa-magnifying-glass text-slate-400 text-xs ltr:mr-2 rtl:ml-2"></i>
+                <input id="cat-search-input" type="search" placeholder="Search in this category..." class="w-full bg-transparent text-xs font-medium text-slate-800 outline-none">
+            </div>
+
+            <div id="cat-dynamic-body" class="space-y-3"></div>
+        </section>
+
+        <!-- ============ VIEW: FAVORITES ============ -->
+        <section id="view-favorites" class="view-section hidden px-3.5 pt-3.5 space-y-3">
+            <h1 data-i18n="navFavorites" class="text-base font-extrabold text-slate-900">Favorites</h1>
+            <div id="favorites-list" class="space-y-3"></div>
+        </section>
+
+        <!-- ============ VIEW: PLACE AN AD (2-STEP FLOW) ============ -->
+        <section id="view-post" class="view-section hidden px-3.5 pt-3.5 space-y-4">
+            <div class="flex items-center justify-between">
+                <div>
+                    <h1 data-i18n="navPlaceAd" class="text-base font-extrabold text-slate-900">Place an Ad</h1>
+                    <p id="post-step-label" class="text-[11px] text-slate-500">Step 1 of 2 — Listing Details</p>
+                </div>
+                <span class="bg-emeraldUae-50 text-emeraldUae-700 border border-emeraldUae-200 text-[10px] font-bold px-2.5 py-1 rounded-full">FREE Launch</span>
+            </div>
+
+            <div class="grid grid-cols-2 gap-2">
+                <div id="post-bar-1" class="h-1.5 rounded-full bg-emeraldUae-600"></div>
+                <div id="post-bar-2" class="h-1.5 rounded-full bg-slate-200"></div>
+            </div>
+
+            <form id="post-step1-form" class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200 space-y-3">
+                <div>
+                    <label class="block text-[11px] font-bold text-slate-700 mb-1">Category *</label>
+                    <select id="post-category" required class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2.5 text-xs font-medium outline-none focus:border-emeraldUae-600"></select>
+                </div>
+                <div id="post-subcat-wrap" class="hidden space-y-2.5">
+                    <div>
+                        <label class="block text-[11px] font-bold text-slate-700 mb-1">Sub-Category</label>
+                        <select id="post-subcat" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2.5 text-xs font-medium outline-none focus:border-emeraldUae-600"></select>
+                    </div>
+                    <div id="post-subsubcat-wrap" class="hidden">
+                        <label class="block text-[11px] font-bold text-slate-700 mb-1">Type / Specification</label>
+                        <select id="post-subsubcat" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2.5 text-xs font-medium outline-none focus:border-emeraldUae-600"></select>
+                    </div>
+                </div>
+                <div>
+                    <label class="block text-[11px] font-bold text-slate-700 mb-1">Emirate *</label>
+                    <select id="post-emirate" required class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2.5 text-xs font-medium outline-none focus:border-emeraldUae-600">
+                        <option>Abu Dhabi</option><option>Ajman</option><option selected>Dubai</option><option>Fujairah</option><option>Ras Al Khaimah</option><option>Sharjah</option><option>Umm Al Quwain</option>
+                    </select>
+                </div>
+                <div class="grid grid-cols-2 gap-2.5">
+                    <div>
+                        <label class="block text-[11px] font-bold text-slate-700 mb-1">Make / Brand *</label>
+                        <select id="post-make" required class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2.5 text-xs font-medium outline-none focus:border-emeraldUae-600"></select>
+                    </div>
+                    <div>
+                        <label class="block text-[11px] font-bold text-slate-700 mb-1">Model *</label>
+                        <select id="post-model" required class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2.5 text-xs font-medium outline-none focus:border-emeraldUae-600"></select>
+                    </div>
+                </div>
+                <div class="grid grid-cols-2 gap-2.5">
+                    <div>
+                        <label class="block text-[11px] font-bold text-slate-700 mb-1">Trim</label>
+                        <input id="post-trim" type="text" placeholder="e.g. Platinum V8" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2.5 text-xs outline-none focus:border-emeraldUae-600">
+                    </div>
+                    <div>
+                        <label class="block text-[11px] font-bold text-slate-700 mb-1">Regional Spec</label>
+                        <select id="post-spec" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2.5 text-xs font-medium outline-none focus:border-emeraldUae-600">
+                            <option>GCC</option><option>American</option><option>European</option><option>Japanese</option><option>Canadian</option><option>Others</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="grid grid-cols-2 gap-2.5">
+                    <div>
+                        <label class="block text-[11px] font-bold text-slate-700 mb-1">Year *</label>
+                        <select id="post-year" required class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2.5 text-xs font-medium outline-none focus:border-emeraldUae-600"></select>
+                    </div>
+                    <div>
+                        <label class="block text-[11px] font-bold text-slate-700 mb-1">Kilometers *</label>
+                        <input id="post-km" type="number" min="0" placeholder="e.g. 42000" required class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2.5 text-xs outline-none focus:border-emeraldUae-600">
+                    </div>
+                </div>
+                <div>
+                    <label class="block text-[11px] font-bold text-slate-700 mb-1">Body Type</label>
+                    <select id="post-body" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2.5 text-xs font-medium outline-none focus:border-emeraldUae-600">
+                        <option>SUV</option><option>Coupe</option><option>Sedan</option><option>Crossover</option><option>Hard Top Convertible</option><option>Pickup Truck</option><option>Hatchback</option><option>Soft Top Convertible</option>
+                    </select>
+                </div>
+                <div>
+                    <label class="block text-[11px] font-bold text-slate-700 mb-1.5">Is your car insured in UAE?</label>
+                    <div class="grid grid-cols-2 gap-2">
+                        <button type="button" data-insured="Yes" class="insured-toggle-btn py-2.5 rounded-xl text-xs font-bold border border-emeraldUae-600 bg-emeraldUae-50 text-emeraldUae-700">Yes, Insured</button>
+                        <button type="button" data-insured="No" class="insured-toggle-btn py-2.5 rounded-xl text-xs font-bold border border-slate-200 bg-slate-50 text-slate-600">No</button>
+                    </div>
+                </div>
+                <div>
+                    <label class="block text-[11px] font-bold text-slate-700 mb-1">Price (AED) *</label>
+                    <input id="post-price" type="number" min="1" placeholder="e.g. 145000" required class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2.5 text-xs outline-none focus:border-emeraldUae-600">
+                </div>
+                <div>
+                    <label class="block text-[11px] font-bold text-slate-700 mb-1">Mobile Number *</label>
+                    <div class="flex items-center bg-slate-50 border border-slate-200 rounded-xl overflow-hidden focus-within:border-emeraldUae-600">
+                        <span class="px-3 py-2.5 text-xs font-bold text-slate-600 bg-slate-100 border-r border-slate-200">+971</span>
+                        <input id="post-phone" type="tel" placeholder="50 123 4567" required class="flex-1 bg-transparent px-3 py-2.5 text-xs outline-none">
+                    </div>
+                </div>
+                <button type="submit" class="w-full bg-emeraldUae-600 hover:bg-emeraldUae-700 text-white font-bold text-sm py-3.5 rounded-xl shadow-md">
+                    Next: Upload Photos <i class="fa-solid fa-arrow-right ltr:ml-1 rtl:mr-1"></i>
+                </button>
+            </form>
+
+            <div id="post-step2-wrap" class="hidden space-y-4">
+                <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200 space-y-3">
+                    <div class="flex items-center justify-between">
+                        <div>
+                            <h2 class="text-sm font-extrabold text-slate-900">Upload Photos (up to 8)</h2>
+                            <p class="text-[11px] text-slate-500">First image will be your Cover photo</p>
+                        </div>
+                        <button type="button" id="btn-post-back-step1" class="text-xs font-bold text-emeraldUae-700"><i class="fa-solid fa-arrow-left ltr:mr-1 rtl:ml-1"></i>Edit</button>
+                    </div>
+                    <input id="post-photo-input" type="file" accept="image/*" class="hidden">
+                    <div id="post-image-grid" class="grid grid-cols-4 gap-2"></div>
+                </div>
+
+                <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200 space-y-2.5">
+                    <h2 class="text-sm font-extrabold text-slate-900">Select Listing Plan</h2>
+                    <p class="text-[11px] text-slate-500">Free during CARVEX launch. Upgrade options available later.</p>
+                    <label class="flex items-center justify-between p-3 rounded-xl border-2 border-emeraldUae-600 bg-emeraldUae-50 cursor-pointer">
+                        <div class="flex items-center gap-2.5">
+                            <input type="radio" name="sub-plan" value="Free Launch" checked class="accent-emeraldUae-600">
+                            <div>
+                                <p class="text-xs font-extrabold text-slate-900">Standard Launch Plan</p>
+                                <p class="text-[10px] text-slate-600">Active for 30 days • All features</p>
+                            </div>
+                        </div>
+                        <span class="text-xs font-extrabold text-emeraldUae-700">FREE</span>
+                    </label>
+                    <label class="flex items-center justify-between p-3 rounded-xl border border-slate-200 bg-slate-50 opacity-80 cursor-pointer">
+                        <div class="flex items-center gap-2.5">
+                            <input type="radio" name="sub-plan" value="Boost Featured" class="accent-emeraldUae-600">
+                            <div>
+                                <p class="text-xs font-bold text-slate-800">Boost / Featured Ad</p>
+                                <p class="text-[10px] text-slate-500">Top placement for 7 days (Coming soon)</p>
+                            </div>
+                        </div>
+                        <span class="text-[11px] font-bold text-slate-500">AED 49</span>
+                    </label>
+                    <label class="flex items-center justify-between p-3 rounded-xl border border-slate-200 bg-slate-50 opacity-80 cursor-pointer">
+                        <div class="flex items-center gap-2.5">
+                            <input type="radio" name="sub-plan" value="Pro Dealer" class="accent-emeraldUae-600">
+                            <div>
+                                <p class="text-xs font-bold text-slate-800">Pro Dealer Monthly</p>
+                                <p class="text-[10px] text-slate-500">Unlimited ads + Verified badge</p>
+                            </div>
+                        </div>
+                        <span class="text-[11px] font-bold text-slate-500">AED 299/mo</span>
+                    </label>
+                </div>
+
+                <button id="btn-submit-ad" type="button" class="w-full bg-emeraldUae-600 hover:bg-emeraldUae-700 text-white font-bold text-sm py-3.5 rounded-xl shadow-md">
+                    <i class="fa-solid fa-check-circle ltr:mr-1.5 rtl:ml-1.5"></i> Post Your Ad
+                </button>
+            </div>
+        </section>
+
+        <!-- ============ VIEW: CHAT ============ -->
+        <section id="view-chat" class="view-section hidden px-3.5 pt-3.5 space-y-3">
+            <h1 data-i18n="messagesTitle" class="text-base font-extrabold text-slate-900">Messages</h1>
+            <div id="chat-threads-list" class="space-y-2.5"></div>
+        </section>
+
+        <!-- ============ VIEW: MENU ============ -->
+        <section id="view-menu" class="view-section hidden px-3.5 pt-3.5 pb-6">
+            <!-- Top Profile Card -->
+            <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200 flex items-center gap-3.5">
+                <div class="relative shrink-0">
+                    <button id="btn-menu-avatar-trigger" type="button" data-avatar-action="true" aria-label="Upload Profile Photo" class="w-16 h-16 rounded-full bg-slate-100 border-2 border-slate-200 flex items-center justify-center overflow-hidden shadow-sm">
+                        <span id="menu-avatar-display" class="w-full h-full flex items-center justify-center"></span>
+                    </button>
+                    <button id="btn-upload-avatar" type="button" data-avatar-action="true" aria-label="Upload Photo" class="absolute -bottom-0.5 ltr:-right-0.5 rtl:-left-0.5 w-6 h-6 rounded-full bg-emeraldUae-600 text-white flex items-center justify-center shadow border-2 border-white">
+                        <i class="fa-solid fa-camera text-[9px]"></i>
+                    </button>
+                    <input id="menu-avatar-input" type="file" accept="image/*" class="hidden">
+                </div>
+                <div class="min-w-0 flex-1">
+                    <div id="menu-user-info-clickable" data-open-subpage="profile" class="cursor-pointer">
+                        <p class="text-sm font-extrabold text-slate-900 flex items-center gap-1.5 truncate">
+                            <span id="menu-user-name">Guest User</span>
+                            <i id="menu-verified-badge" class="fa-solid fa-circle-check text-blue-500 text-xs hidden"></i>
+                        </p>
+                        <p id="menu-user-subtitle" class="text-[11px] font-medium text-emeraldUae-700 mt-0.5">Tap to set up profile</p>
+                        <p id="menu-joined-date" class="text-[10px] font-medium text-slate-400 mt-0.5"></p>
+                    </div>
+                    <!-- Shown only when logged out -->
+                    <button id="btn-menu-login-cta" type="button" class="mt-2 bg-emeraldUae-600 hover:bg-emeraldUae-700 text-white text-[11px] font-bold px-3.5 py-1.5 rounded-xl shadow-sm">
+                        <i class="fa-solid fa-right-to-bracket ltr:mr-1 rtl:ml-1"></i> <span data-i18n="loginSignUp">Login / Sign Up</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- 3 Quick Action Boxes -->
+            <div class="grid grid-cols-3 gap-2.5 mt-3.5">
+                <button type="button" data-quick-menu="my-ads" class="menu-quick-btn bg-white rounded-2xl p-3 shadow-sm border border-slate-200 flex flex-col items-center gap-1.5 hover:border-emeraldUae-600">
+                    <i class="fa-solid fa-rectangle-list text-emeraldUae-600 text-base"></i>
+                    <span data-i18n="myAds" class="text-[11px] font-bold text-slate-800">My Ads</span>
+                    <span id="my-ads-count" class="text-[10px] font-semibold text-slate-400">0 active</span>
+                </button>
+                <button type="button" data-quick-menu="my-searches" class="menu-quick-btn bg-white rounded-2xl p-3 shadow-sm border border-slate-200 flex flex-col items-center gap-1.5 hover:border-emeraldUae-600">
+                    <i class="fa-solid fa-clock-rotate-left text-emeraldUae-600 text-base"></i>
+                    <span data-i18n="mySearches" class="text-[11px] font-bold text-slate-800">My Searches</span>
+                    <span class="text-[10px] font-semibold text-slate-400">Saved</span>
+                </button>
+                <button type="button" data-quick-menu="my-bookings" class="menu-quick-btn bg-white rounded-2xl p-3 shadow-sm border border-slate-200 flex flex-col items-center gap-1.5 hover:border-emeraldUae-600">
+                    <i class="fa-regular fa-calendar-check text-emeraldUae-600 text-base"></i>
+                    <span data-i18n="myBookings" class="text-[11px] font-bold text-slate-800">My Bookings</span>
+                    <span class="text-[10px] font-semibold text-slate-400">Rentals</span>
+                </button>
+            </div>
+
+            <!-- Account Options -->
+            <div class="bg-white rounded-2xl shadow-sm border border-slate-200 mt-4 overflow-hidden">
+                <button type="button" data-open-subpage="profile" class="menu-subpage-btn w-full px-4 py-3.5 flex items-center justify-between hover:bg-slate-50 border-b border-slate-100">
+                    <span class="flex items-center gap-3 text-sm font-medium text-slate-700"><i class="fa-regular fa-user w-5 text-slate-400"></i> <span data-i18n="profile">Profile</span></span>
+                    <i class="fa-solid fa-chevron-right text-xs text-slate-300"></i>
+                </button>
+                <button type="button" data-open-subpage="account-settings" class="menu-subpage-btn w-full px-4 py-3.5 flex items-center justify-between hover:bg-slate-50 border-b border-slate-100">
+                    <span class="flex items-center gap-3 text-sm font-medium text-slate-700"><i class="fa-solid fa-gear w-5 text-slate-400"></i> <span data-i18n="accountSettings">Account Settings</span></span>
+                    <i class="fa-solid fa-chevron-right text-xs text-slate-300"></i>
+                </button>
+                <button type="button" data-open-subpage="notification-settings" class="menu-subpage-btn w-full px-4 py-3.5 flex items-center justify-between hover:bg-slate-50 border-b border-slate-100">
+                    <span class="flex items-center gap-3 text-sm font-medium text-slate-700"><i class="fa-regular fa-bell w-5 text-slate-400"></i> <span data-i18n="notificationSettings">Notification Settings</span></span>
+                    <i class="fa-solid fa-chevron-right text-xs text-slate-300"></i>
+                </button>
+                <button type="button" data-open-subpage="security" class="menu-subpage-btn w-full px-4 py-3.5 flex items-center justify-between hover:bg-slate-50">
+                    <span class="flex items-center gap-3 text-sm font-medium text-slate-700"><i class="fa-solid fa-shield-halved w-5 text-slate-400"></i> <span data-i18n="security">Security</span></span>
+                    <i class="fa-solid fa-chevron-right text-xs text-slate-300"></i>
+                </button>
+            </div>
+
+            <hr class="my-4 border-slate-200">
+
+            <!-- City & Language (Strictly English & Arabic ONLY) -->
+            <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
+                <div class="px-4 py-3 flex items-center justify-between border-b border-slate-100">
+                    <span class="flex items-center gap-3 text-sm font-medium text-slate-700"><i class="fa-solid fa-location-dot w-5 text-slate-400"></i> <span data-i18n="city">City</span></span>
+                    <select id="menu-city-select" class="bg-slate-50 border border-slate-200 rounded-xl px-2.5 py-1.5 text-xs font-bold text-slate-700 outline-none">
+                        <option value="">Select Emirate</option>
+                        <option>Abu Dhabi</option><option>Ajman</option><option>Dubai</option><option>Fujairah</option><option>Ras Al Khaimah</option><option>Sharjah</option><option>Umm Al Quwain</option>
+                    </select>
+                </div>
+                <div class="px-4 py-3 flex items-center justify-between">
+                    <span class="flex items-center gap-3 text-sm font-medium text-slate-700"><i class="fa-solid fa-globe w-5 text-slate-400"></i> <span data-i18n="language">Language</span></span>
+                    <select id="menu-lang-select" class="bg-slate-50 border border-slate-200 rounded-xl px-2.5 py-1.5 text-xs font-bold text-slate-700 outline-none">
+                        <option value="en">English</option>
+                        <option value="ar">العربية (Arabic)</option>
+                    </select>
+                </div>
+            </div>
+
+            <hr class="my-4 border-slate-200">
+
+            <!-- Support & Conditional Logout (Shown ONLY when logged in) -->
+            <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
+                <button type="button" data-toast-msg="CARVEX Support is available 24/7 via chat" class="w-full px-4 py-3.5 flex items-center justify-between hover:bg-slate-50 border-b border-slate-100">
+                    <span class="flex items-center gap-3 text-sm font-medium text-slate-700"><i class="fa-regular fa-life-ring w-5 text-slate-400"></i> <span data-i18n="support">Support</span></span>
+                    <i class="fa-solid fa-chevron-right text-xs text-slate-300"></i>
+                </button>
+                <a href="tel:+971800227839" class="w-full px-4 py-3.5 flex items-center justify-between hover:bg-slate-50 border-b border-slate-100">
+                    <span class="flex items-center gap-3 text-sm font-medium text-slate-700"><i class="fa-solid fa-phone w-5 text-slate-400"></i> <span data-i18n="callUs">Call Us</span></span>
+                    <span class="text-xs font-semibold text-emeraldUae-700">800-CARVEX</span>
+                </a>
+                <button id="menu-legal-btn" type="button" data-toast-msg="CARVEX Legal Hub: Terms of Use & UAE Privacy Policy" class="w-full px-4 py-3.5 flex items-center justify-between hover:bg-slate-50">
+                    <span class="flex items-center gap-3 text-sm font-medium text-slate-700"><i class="fa-solid fa-scale-balanced w-5 text-slate-400"></i> <span data-i18n="legalHub">Legal Hub</span></span>
+                    <i class="fa-solid fa-chevron-right text-xs text-slate-300"></i>
+                </button>
+                <button id="btn-menu-replay-intro" type="button" class="w-full px-4 py-3.5 flex items-center justify-between hover:bg-slate-50 border-t border-slate-100">
+                    <span class="flex items-center gap-3 text-sm font-medium text-slate-700"><i class="fa-solid fa-play w-5 text-[#00b4d8]"></i> <span>Replay Intro Animation</span></span>
+                    <i class="fa-solid fa-chevron-right text-xs text-slate-300"></i>
+                </button>
+                <!-- HIDDEN BY DEFAULT: Only shown when carvex_logged_in === true -->
+                <button id="btn-menu-logout" type="button" class="hidden w-full px-4 py-3.5 flex items-center justify-between hover:bg-redUae-50 border-t border-slate-100">
+                    <span class="flex items-center gap-3 text-sm font-bold text-redUae-600"><i class="fa-solid fa-right-from-bracket w-5"></i> <span data-i18n="logout">Logout</span></span>
+                </button>
+            </div>
+        </section>
+
+        <!-- ============ VIEW: FULL-PAGE LISTING DETAIL ============ -->
+        <section id="view-detail" class="view-section hidden bg-slate-50 pb-24">
+            <div id="full-detail-content"></div>
+        </section>
+
+        <!-- ============ VIEW: MENU -> PROFILE ============ -->
+        <section id="view-profile" class="view-section hidden px-3.5 pt-3.5 pb-8">
+            <div class="flex items-center gap-3 mb-4">
+                <button type="button" data-back-to-menu="true" class="w-9 h-9 rounded-xl bg-white border border-slate-200 flex items-center justify-center text-slate-700 shadow-sm"><i class="fa-solid fa-arrow-left text-sm"></i></button>
+                <h1 data-i18n="profile" class="text-base font-extrabold text-slate-900">Profile</h1>
+            </div>
+
+            <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200 flex flex-col items-center gap-2 mb-4">
+                <div class="relative">
+                    <button type="button" data-avatar-action="true" aria-label="Change Profile Photo" class="w-20 h-20 rounded-full bg-slate-100 border-2 border-slate-200 flex items-center justify-center overflow-hidden shadow">
+                        <span id="profile-avatar-display" class="w-full h-full flex items-center justify-center"></span>
+                    </button>
+                    <button type="button" data-avatar-action="true" aria-label="Upload Photo" class="absolute bottom-0 right-0 w-7 h-7 rounded-full bg-emeraldUae-600 text-white flex items-center justify-center shadow border-2 border-white">
+                        <i class="fa-solid fa-camera text-[10px]"></i>
+                    </button>
+                </div>
+                <div class="flex items-center gap-2">
+                    <button type="button" data-avatar-action="true" class="text-xs font-bold text-emeraldUae-700">Upload Photo</button>
+                    <button id="btn-remove-avatar" type="button" class="text-xs font-bold text-redUae-600 hidden">• Remove</button>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-2 gap-2 bg-slate-200/70 p-1 rounded-2xl mb-4">
+                <button type="button" data-profile-tab="my-profile" class="profile-tab-btn py-2.5 rounded-xl text-xs font-bold bg-white text-slate-900 shadow-sm">My Profile</button>
+                <button type="button" data-profile-tab="my-address" class="profile-tab-btn py-2.5 rounded-xl text-xs font-bold text-slate-500">My Address</button>
+            </div>
+
+            <div id="profile-pane-my-profile" class="space-y-4">
+                <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200 space-y-3">
+                    <div>
+                        <h2 class="text-sm font-extrabold text-slate-900">Profile Name</h2>
+                        <p class="text-[11px] text-slate-500 mt-0.5">This is displayed on your profile</p>
+                    </div>
+                    <div class="grid grid-cols-2 gap-3">
+                        <div>
+                            <label class="block text-[11px] font-semibold text-slate-600 mb-1">First Name</label>
+                            <input id="prof-first-name" type="text" value="" placeholder="Enter first name" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2.5 text-xs outline-none focus:border-emeraldUae-600">
+                        </div>
+                        <div>
+                            <label class="block text-[11px] font-semibold text-slate-600 mb-1">Last Name</label>
+                            <input id="prof-last-name" type="text" value="" placeholder="Enter last name" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2.5 text-xs outline-none focus:border-emeraldUae-600">
+                        </div>
+                    </div>
+                </div>
+
+                <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200 space-y-3">
+                    <div>
+                        <h2 class="text-sm font-extrabold text-slate-900">Account Details</h2>
+                        <p class="text-[11px] text-slate-500 mt-0.5">Not visible for other users</p>
+                    </div>
+                    <div>
+                        <label class="block text-[11px] font-semibold text-slate-600 mb-1">Date of Birth</label>
+                        <input id="prof-dob" type="date" value="" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2.5 text-xs outline-none focus:border-emeraldUae-600">
+                    </div>
+                    <div>
+                        <label class="block text-[11px] font-semibold text-slate-600 mb-1">Nationality</label>
+                        <input id="prof-nationality" type="text" value="" placeholder="Enter your nationality" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2.5 text-xs outline-none focus:border-emeraldUae-600">
+                    </div>
+                    <div>
+                        <label class="block text-[11px] font-semibold text-slate-600 mb-1">Gender</label>
+                        <select id="prof-gender" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2.5 text-xs outline-none focus:border-emeraldUae-600">
+                            <option value="">Select gender</option>
+                            <option value="Male">Male</option>
+                            <option value="Female">Female</option>
+                            <option value="Prefer not to say">Prefer not to say</option>
+                        </select>
+                    </div>
+                </div>
+
+                <button id="btn-save-profile" type="button" class="w-full bg-emeraldUae-600 hover:bg-emeraldUae-700 text-white font-bold text-sm py-3.5 rounded-xl shadow-md">Save Changes</button>
+            </div>
+
+            <div id="profile-pane-my-address" class="hidden space-y-4">
+                <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200 space-y-3">
+                    <h2 class="text-sm font-extrabold text-slate-900">Saved Location</h2>
+                    <div>
+                        <label class="block text-[11px] font-semibold text-slate-600 mb-1">Emirate</label>
+                        <select id="addr-emirate" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2.5 text-xs outline-none focus:border-emeraldUae-600">
+                            <option value="">Select emirate</option>
+                            <option>Abu Dhabi</option><option>Ajman</option><option>Dubai</option><option>Fujairah</option><option>Ras Al Khaimah</option><option>Sharjah</option><option>Umm Al Quwain</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-[11px] font-semibold text-slate-600 mb-1">Area / Street / Building</label>
+                        <input id="addr-street" type="text" value="" placeholder="Enter area, street or building" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2.5 text-xs outline-none focus:border-emeraldUae-600">
+                    </div>
+                    <button id="btn-save-address" type="button" class="w-full bg-emeraldUae-600 hover:bg-emeraldUae-700 text-white font-bold text-sm py-3.5 rounded-xl shadow-md">Save Changes</button>
+                </div>
+            </div>
+
+            <div class="mt-8 pt-4 border-t border-slate-200">
+                <button id="btn-delete-account" type="button" class="w-full bg-redUae-50 hover:bg-redUae-100 border border-redUae-200 text-redUae-600 font-bold text-sm py-3.5 rounded-xl flex items-center justify-center gap-2">
+                    <i class="fa-solid fa-trash-can"></i> Delete Account
+                </button>
+            </div>
+        </section>
+
+        <!-- ============ VIEW: MENU -> ACCOUNT SETTINGS ============ -->
+        <section id="view-account-settings" class="view-section hidden px-3.5 pt-3.5 pb-8 space-y-4">
+            <div class="flex items-center gap-3">
+                <button type="button" data-back-to-menu="true" class="w-9 h-9 rounded-xl bg-white border border-slate-200 flex items-center justify-center text-slate-700 shadow-sm"><i class="fa-solid fa-arrow-left text-sm"></i></button>
+                <h1 data-i18n="accountSettings" class="text-base font-extrabold text-slate-900">Account Settings</h1>
+            </div>
+            <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200 space-y-3">
+                <h2 class="text-sm font-extrabold text-slate-900">Link Social Media</h2>
+                <div class="flex items-center justify-between py-2 border-b border-slate-100">
+                    <span class="flex items-center gap-3 text-sm font-semibold text-slate-700"><i class="fa-brands fa-google text-redUae-500 text-lg w-6"></i> Google</span>
+                    <button type="button" data-social="Google" class="social-link-btn px-3.5 py-1.5 rounded-xl text-xs font-bold border border-slate-200 text-slate-600 bg-slate-50">Link</button>
+                </div>
+                <div class="flex items-center justify-between py-2 border-b border-slate-100">
+                    <span class="flex items-center gap-3 text-sm font-semibold text-slate-700"><i class="fa-brands fa-apple text-slate-900 text-lg w-6"></i> Apple</span>
+                    <button type="button" data-social="Apple" class="social-link-btn px-3.5 py-1.5 rounded-xl text-xs font-bold border border-slate-200 text-slate-600 bg-slate-50">Link</button>
+                </div>
+                <div class="flex items-center justify-between py-2">
+                    <span class="flex items-center gap-3 text-sm font-semibold text-slate-700"><i class="fa-brands fa-facebook text-blue-600 text-lg w-6"></i> Facebook</span>
+                    <button type="button" data-social="Facebook" class="social-link-btn px-3.5 py-1.5 rounded-xl text-xs font-bold border border-slate-200 text-slate-600 bg-slate-50">Link</button>
+                </div>
+            </div>
+            <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200 space-y-3">
+                <h2 class="text-sm font-extrabold text-slate-900">Link Phone Number</h2>
+                <div class="flex items-center bg-slate-50 border border-slate-200 rounded-xl overflow-hidden focus-within:border-emeraldUae-600">
+                    <span class="px-3 py-2.5 text-xs font-bold text-slate-600 bg-slate-100 border-r border-slate-200">+971</span>
+                    <input id="acc-phone-input" type="tel" value="" placeholder="50 123 4567" class="flex-1 bg-transparent px-3 py-2.5 text-xs outline-none">
+                </div>
+                <button id="btn-link-phone" type="button" class="w-full bg-emeraldUae-600 hover:bg-emeraldUae-700 text-white font-bold text-sm py-3 rounded-xl">Verify &amp; Link Number</button>
+            </div>
+        </section>
+
+        <!-- ============ VIEW: MENU -> NOTIFICATION SETTINGS ============ -->
+        <section id="view-notification-settings" class="view-section hidden px-3.5 pt-3.5 pb-8 space-y-4">
+            <div class="flex items-center gap-3">
+                <button type="button" data-back-to-menu="true" class="w-9 h-9 rounded-xl bg-white border border-slate-200 flex items-center justify-center text-slate-700 shadow-sm"><i class="fa-solid fa-arrow-left text-sm"></i></button>
+                <h1 data-i18n="notificationSettings" class="text-base font-extrabold text-slate-900">Notification Settings</h1>
+            </div>
+            <div class="bg-white rounded-2xl p-6 shadow-sm border border-slate-200 text-center">
+                <div class="w-12 h-12 mx-auto rounded-2xl bg-emeraldUae-50 text-emeraldUae-600 flex items-center justify-center mb-3"><i class="fa-regular fa-bell text-xl"></i></div>
+                <p class="text-sm font-semibold text-slate-800">Notification preferences are managed automatically for your CARVEX messages and ads.</p>
+            </div>
+        </section>
+
+        <!-- ============ VIEW: MENU -> SECURITY ============ -->
+        <section id="view-security" class="view-section hidden px-3.5 pt-3.5 pb-8 space-y-4">
+            <div class="flex items-center gap-3">
+                <button type="button" data-back-to-menu="true" class="w-9 h-9 rounded-xl bg-white border border-slate-200 flex items-center justify-center text-slate-700 shadow-sm"><i class="fa-solid fa-arrow-left text-sm"></i></button>
+                <h1 data-i18n="security" class="text-base font-extrabold text-slate-900">Security</h1>
+            </div>
+            <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200 space-y-4">
+                <div class="pb-3 border-b border-slate-100 space-y-1.5">
+                    <label class="text-[11px] font-semibold text-slate-500 block">Email ID</label>
+                    <input id="sec-email-input" type="email" value="" placeholder="Enter your email address" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2.5 text-xs outline-none focus:border-emeraldUae-600">
+                </div>
+                <div class="pb-3 border-b border-slate-100 space-y-1.5">
+                    <div class="flex items-center justify-between">
+                        <label class="text-[11px] font-semibold text-slate-500">Password</label>
+                        <button id="btn-open-pw-modal" type="button" class="text-[11px] font-bold text-emeraldUae-700">Change Password</button>
+                    </div>
+                    <input id="sec-password-input" type="password" value="" placeholder="Set a new password" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2.5 text-xs outline-none focus:border-emeraldUae-600">
+                </div>
+                <div class="flex items-center justify-between gap-2 pb-3 border-b border-slate-100">
+                    <div class="min-w-0 flex-1">
+                        <p class="text-[11px] font-semibold text-slate-500">OTP / WhatsApp Verification</p>
+                        <p id="sec-wa-display" class="text-xs font-bold text-slate-400 mt-0.5">Not linked yet</p>
+                    </div>
+                    <button id="btn-change-wa" type="button" class="px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-xs font-bold text-slate-700 shrink-0">Update</button>
+                </div>
+                <div class="flex items-center justify-between pt-1">
+                    <div>
+                        <p class="text-sm font-bold text-slate-900">Enable Biometric Login</p>
+                        <p class="text-[11px] text-slate-500">Use Face ID / Fingerprint to sign in</p>
+                    </div>
+                    <input id="sec-biometric-toggle" type="checkbox" class="w-5 h-5 accent-emeraldUae-600 cursor-pointer">
+                </div>
+                <button id="btn-save-security" type="button" class="w-full bg-emeraldUae-600 hover:bg-emeraldUae-700 text-white font-bold text-sm py-3 rounded-xl shadow-md">Save Changes</button>
+            </div>
+        </section>
+    </main>
+
+    <!-- Sticky Bottom Action Bar for Listing Detail -->
+    <div id="detail-sticky-bar" class="hidden fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-[430px] z-50 bg-white border-t border-slate-200 px-3.5 py-3 flex items-center gap-2.5 shadow-[0_-4px_20px_rgba(0,0,0,0.08)]">
+        <a id="detail-call-link" href="tel:+971501234567" class="flex-1 bg-slate-900 hover:bg-slate-800 text-white py-3 rounded-xl text-xs font-bold flex items-center justify-center gap-1.5">
+            <i class="fa-solid fa-phone"></i> Call
+        </a>
+        <a id="detail-wa-link" href="https://wa.me/971501234567" target="_blank" rel="noopener noreferrer" class="flex-1 bg-[#25D366] hover:bg-[#1fb858] text-white py-3 rounded-xl text-xs font-bold flex items-center justify-center gap-1.5">
+            <i class="fa-brands fa-whatsapp text-sm"></i> WhatsApp
+        </a>
+        <button id="detail-chat-trigger" type="button" class="flex-1 bg-emeraldUae-600 hover:bg-emeraldUae-700 text-white py-3 rounded-xl text-xs font-bold flex items-center justify-center gap-1.5">
+            <i class="fa-solid fa-comment-dots"></i> Chat
+        </button>
+    </div>
+
+    <!-- Floating A-Z Scroller Sidebar -->
+    <div id="az-sidebar" class="az-scroller-sidebar hidden"></div>
+
+    <!-- 2. FIXED BOTTOM 5-TAB NAVIGATION BAR -->
+    <nav id="main-bottom-nav" class="fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-[430px] z-40 bg-white border-t border-slate-200 px-2 py-2 flex items-end justify-around shadow-[0_-4px_20px_rgba(0,0,0,0.06)]">
+        <button type="button" data-tab="home" class="nav-btn flex flex-col items-center gap-0.5 text-emeraldUae-700 px-2 py-1">
+            <i class="fa-solid fa-house text-lg"></i>
+            <span data-i18n="navHome" class="text-[10px] font-bold">Home</span>
+        </button>
+        <button type="button" data-tab="favorites" class="nav-btn flex flex-col items-center gap-0.5 text-slate-400 px-2 py-1">
+            <i class="fa-regular fa-heart text-lg"></i>
+            <span data-i18n="navFavorites" class="text-[10px] font-semibold">Favorites</span>
+        </button>
+        <button type="button" data-tab="post" class="nav-btn flex flex-col items-center -mt-6 px-2">
+            <span class="w-14 h-14 rounded-full bg-gradient-to-br from-emeraldUae-500 to-emeraldUae-700 text-white flex items-center justify-center shadow-lg ring-4 ring-white text-2xl">
+                <i class="fa-solid fa-plus"></i>
+            </span>
+            <span data-i18n="navPlaceAd" class="text-[10px] font-bold text-slate-700 mt-1">Place Ad</span>
+        </button>
+        <button type="button" data-tab="chat" class="nav-btn flex flex-col items-center gap-0.5 text-slate-400 px-2 py-1">
+            <i class="fa-regular fa-comment-dots text-lg"></i>
+            <span data-i18n="navChat" class="text-[10px] font-semibold">Chat</span>
+        </button>
+        <button type="button" data-tab="menu" class="nav-btn flex flex-col items-center gap-0.5 text-slate-400 px-2 py-1">
+            <i class="fa-solid fa-bars text-lg"></i>
+            <span data-i18n="navMenu" class="text-[10px] font-semibold">Menu</span>
+        </button>
+    </nav>
+</div>
+
+<!-- Toast -->
+<div id="toast" class="fixed top-20 left-1/2 -translate-x-1/2 z-[90] bg-slate-900 text-white text-xs font-semibold px-4 py-2.5 rounded-full shadow-xl opacity-0 pointer-events-none transition-opacity duration-200"></div>
+
+<!-- Login / Sign Up Modal -->
+<div id="login-modal" class="fixed inset-0 z-[75] hidden modal-backdrop flex items-end justify-center">
+    <div class="bg-white w-full max-w-[430px] rounded-t-3xl p-5 animate-slide-up">
+        <div class="flex items-center justify-between mb-3">
+            <div>
+                <h3 class="text-base font-extrabold text-slate-900">Login to CARVEX</h3>
+                <p class="text-[11px] text-slate-500">Sign in to manage ads, chats &amp; bookings</p>
+            </div>
+            <button type="button" data-close-modal="login-modal" class="w-8 h-8 rounded-full bg-slate-100 flex items-center justify-center text-slate-600"><i class="fa-solid fa-xmark"></i></button>
+        </div>
+        <form id="login-form" class="space-y-3">
+            <div>
+                <label class="block text-[11px] font-bold text-slate-600 mb-1">Email or Phone Number</label>
+                <input id="login-identifier" type="text" required placeholder="name@email.com or +971 50..." class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2.5 text-xs outline-none focus:border-emeraldUae-600">
+            </div>
+            <div>
+                <label class="block text-[11px] font-bold text-slate-600 mb-1">Password</label>
+                <input id="login-password" type="password" required placeholder="Enter password" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2.5 text-xs outline-none focus:border-emeraldUae-600">
+            </div>
+            <button type="submit" class="w-full bg-emeraldUae-600 hover:bg-emeraldUae-700 text-white font-bold text-sm py-3 rounded-xl shadow-md">Login / Sign Up</button>
+        </form>
+        <button id="btn-demo-login" type="button" class="w-full mt-2.5 bg-slate-100 hover:bg-slate-200 text-slate-800 font-bold text-xs py-2.5 rounded-xl">
+            <i class="fa-solid fa-bolt text-emeraldUae-600 mr-1"></i> Quick Demo Login
+        </button>
+    </div>
+</div>
+
+<!-- Voice-Enabled CARVEX AI Assistant Modal -->
+<div id="ai-modal" class="fixed inset-0 z-[70] hidden modal-backdrop flex items-end justify-center">
+    <div class="bg-white w-full max-w-[430px] rounded-t-3xl p-4 animate-slide-up flex flex-col h-[80vh]">
+        <div class="flex items-center justify-between pb-3 border-b border-slate-100">
+            <div class="flex items-center gap-2.5">
+                <span class="w-9 h-9 rounded-2xl bg-gradient-to-br from-emeraldUae-500 to-emeraldUae-700 text-white flex items-center justify-center shadow">
+                    <i class="fa-solid fa-microphone-lines text-sm"></i>
+                </span>
+                <div>
+                    <h3 class="text-sm font-extrabold text-slate-900">CARVEX AI</h3>
+                    <p class="text-[10px] font-semibold text-emeraldUae-700">Voice Assistant • EN / العربية / ML</p>
+                </div>
+            </div>
+            <div class="flex items-center gap-1.5">
+                <!-- TTS Voice Reply Toggle -->
+                <button id="btn-ai-tts-toggle" type="button" title="Toggle Voice Reply" class="w-8 h-8 rounded-full bg-emeraldUae-50 text-emeraldUae-700 border border-emeraldUae-200 flex items-center justify-center">
+                    <i id="ai-tts-icon" class="fa-solid fa-volume-high text-xs"></i>
+                </button>
+                <button type="button" data-close-modal="ai-modal" class="w-8 h-8 rounded-full bg-slate-100 flex items-center justify-center text-slate-600"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+        </div>
+
+        <div class="flex gap-1.5 overflow-x-auto no-scrollbar py-2.5 border-b border-slate-100 shrink-0">
+            <button type="button" data-ai-prompt="Best GCC SUV under 100k AED in UAE?" class="ai-chip shrink-0 bg-emeraldUae-50 text-emeraldUae-700 border border-emeraldUae-200 text-[11px] font-semibold px-3 py-1.5 rounded-full">Best SUV under 100k?</button>
+            <button type="button" data-ai-prompt="Compare Toyota Land Cruiser and Nissan Patrol" class="ai-chip shrink-0 bg-emeraldUae-50 text-emeraldUae-700 border border-emeraldUae-200 text-[11px] font-semibold px-3 py-1.5 rounded-full">Land Cruiser vs Patrol</button>
+            <button type="button" data-ai-prompt="أفضل سيارة اقتصادية في الإمارات؟" class="ai-chip shrink-0 bg-emeraldUae-50 text-emeraldUae-700 border border-emeraldUae-200 text-[11px] font-semibold px-3 py-1.5 rounded-full">أفضل سيارة اقتصادية؟</button>
+        </div>
+
+        <div id="ai-messages" class="flex-1 overflow-y-auto py-3 space-y-2.5 text-xs">
+            <div class="bg-slate-100 text-slate-800 px-3.5 py-2.5 rounded-2xl rounded-tl-none max-w-[88%] leading-relaxed">
+                Hello! I'm <strong>CARVEX AI</strong>, your voice-enabled UAE automotive assistant. Tap the <strong>microphone</strong> to speak or type below in <strong>English</strong>, <strong>Arabic</strong>, or <strong>Malayalam</strong>.
+            </div>
+        </div>
+
+        <div id="ai-voice-status" class="hidden text-center text-[11px] font-bold text-redUae-600 py-1">
+            <i class="fa-solid fa-circle text-[8px] mr-1 animate-pulse"></i> Listening... tap mic to stop &amp; send
+        </div>
+
+        <form id="ai-form" class="flex items-center gap-2 pt-2 border-t border-slate-100 shrink-0">
+            <button id="btn-ai-mic" type="button" aria-label="Voice Input" class="w-10 h-10 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 flex items-center justify-center shrink-0 transition">
+                <i id="ai-mic-icon" class="fa-solid fa-microphone text-sm"></i>
+            </button>
+            <input id="ai-input" type="text" placeholder="Type or tap mic to speak..." class="flex-1 bg-slate-100 border border-slate-200 rounded-xl px-3 py-2.5 text-xs outline-none focus:border-emeraldUae-600 focus:bg-white">
+            <button id="ai-send-btn" type="submit" class="w-10 h-10 rounded-xl bg-emeraldUae-600 hover:bg-emeraldUae-700 text-white flex items-center justify-center shrink-0">
+                <i class="fa-solid fa-paper-plane text-xs"></i>
+            </button>
+        </form>
+    </div>
+</div>
+
+<!-- Notifications Modal -->
+<div id="notif-modal" class="fixed inset-0 z-[60] hidden modal-backdrop flex items-end justify-center">
+    <div class="bg-white w-full max-w-[430px] rounded-t-3xl p-5 animate-slide-up max-h-[70vh] overflow-y-auto">
+        <div class="flex items-center justify-between mb-3">
+            <h3 class="text-sm font-extrabold text-slate-900">Notifications</h3>
+            <button type="button" data-close-modal="notif-modal" class="w-8 h-8 rounded-full bg-slate-100 flex items-center justify-center text-slate-600"><i class="fa-solid fa-xmark"></i></button>
+        </div>
+        <div class="space-y-2.5 text-xs">
+            <div class="p-3 rounded-xl bg-emeraldUae-50 border border-emeraldUae-100"><p class="font-bold text-slate-900">Welcome to CARVEX!</p><p class="text-slate-600 mt-0.5">Post your vehicles for FREE during our UAE launch.</p></div>
+            <div class="p-3 rounded-xl bg-slate-50 border border-slate-100"><p class="font-bold text-slate-900">CARVEX AI Voice Assistant</p><p class="text-slate-600 mt-0.5">Tap the microphone icon next to search to speak with CARVEX AI.</p></div>
+        </div>
+    </div>
+</div>
+
+<!-- Chat Modal -->
+<div id="chat-modal" class="fixed inset-0 z-[60] hidden modal-backdrop flex items-end justify-center">
+    <div class="bg-white w-full max-w-[430px] rounded-t-3xl p-4 animate-slide-up flex flex-col max-h-[75vh]">
+        <div class="flex items-center justify-between pb-3 border-b border-slate-100">
+            <div>
+                <h3 id="chat-modal-name" class="text-sm font-extrabold text-slate-900">Seller</h3>
+                <p id="chat-modal-item" class="text-[11px] text-slate-500">Vehicle</p>
+            </div>
+            <button type="button" data-close-modal="chat-modal" class="w-8 h-8 rounded-full bg-slate-100 flex items-center justify-center text-slate-600"><i class="fa-solid fa-xmark"></i></button>
+        </div>
+        <div id="chat-modal-messages" class="flex-1 overflow-y-auto py-3 space-y-2 text-xs min-h-[160px]">
+            <div class="bg-slate-100 text-slate-800 px-3 py-2 rounded-2xl rounded-tl-none max-w-[80%]">Hello! This vehicle is still available on CARVEX. Feel free to ask any questions.</div>
+        </div>
+        <form id="chat-modal-form" class="flex items-center gap-2 pt-2 border-t border-slate-100">
+            <input id="chat-modal-input" type="text" placeholder="Type a message..." class="flex-1 bg-slate-100 rounded-xl px-3 py-2.5 text-xs outline-none">
+            <button type="submit" class="w-10 h-10 rounded-xl bg-emeraldUae-600 text-white flex items-center justify-center"><i class="fa-solid fa-paper-plane text-xs"></i></button>
+        </form>
+    </div>
+</div>
+
+<!-- All Filters Drawer -->
+<div id="filters-drawer" class="fixed inset-0 z-[60] hidden modal-backdrop flex items-end justify-center">
+    <div class="bg-white w-full max-w-[430px] rounded-t-3xl p-4 animate-slide-up flex flex-col max-h-[88vh]">
+        <div class="flex items-center justify-between pb-3 border-b border-slate-200">
+            <h3 class="text-sm font-extrabold text-slate-900">All Filters</h3>
+            <div class="flex items-center gap-2">
+                <button id="btn-drawer-reset" type="button" class="text-xs font-bold text-redUae-600 px-2 py-1">Reset</button>
+                <button type="button" data-close-modal="filters-drawer" class="w-8 h-8 rounded-full bg-slate-100 flex items-center justify-center text-slate-600"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+        </div>
+        <div id="filters-drawer-body" class="flex-1 overflow-y-auto py-3 space-y-3.5 text-xs"></div>
+        <div class="pt-3 border-t border-slate-200">
+            <button id="btn-drawer-apply" type="button" class="w-full bg-emeraldUae-600 text-white font-bold text-sm py-3.5 rounded-xl shadow">Show Results</button>
+        </div>
+    </div>
+</div>
+
+<!-- Report This Ad Modal -->
+<div id="report-modal" class="fixed inset-0 z-[60] hidden modal-backdrop flex items-end justify-center">
+    <div class="bg-white w-full max-w-[430px] rounded-t-3xl p-5 animate-slide-up">
+        <div class="flex items-center justify-between mb-3">
+            <h3 class="text-sm font-bold text-slate-900">Report This Ad</h3>
+            <button type="button" data-close-modal="report-modal" class="w-8 h-8 rounded-full bg-slate-100 flex items-center justify-center text-slate-600"><i class="fa-solid fa-xmark"></i></button>
+        </div>
+        <div class="space-y-2">
+            <button type="button" data-report-reason="Spam or Duplicate" class="report-reason-btn w-full text-left px-4 py-3 rounded-xl border border-slate-200 text-xs font-semibold hover:border-redUae-500">Spam or Duplicate</button>
+            <button type="button" data-report-reason="Already Sold" class="report-reason-btn w-full text-left px-4 py-3 rounded-xl border border-slate-200 text-xs font-semibold hover:border-redUae-500">Already Sold</button>
+            <button type="button" data-report-reason="Wrong Price" class="report-reason-btn w-full text-left px-4 py-3 rounded-xl border border-slate-200 text-xs font-semibold hover:border-redUae-500">Wrong Price / Misleading Info</button>
+            <button type="button" data-report-reason="Suspected Fraud" class="report-reason-btn w-full text-left px-4 py-3 rounded-xl border border-slate-200 text-xs font-semibold hover:border-redUae-500">Suspected Fraud</button>
+        </div>
+    </div>
+</div>
+
+<!-- Delete Account Modal -->
+<div id="delete-account-modal" class="fixed inset-0 z-[60] hidden modal-backdrop flex items-center justify-center p-5">
+    <div class="bg-white w-full max-w-[340px] rounded-3xl p-5 text-center shadow-2xl animate-slide-up">
+        <div class="w-12 h-12 mx-auto rounded-full bg-redUae-50 text-redUae-600 flex items-center justify-center text-xl mb-3"><i class="fa-solid fa-triangle-exclamation"></i></div>
+        <h3 class="text-base font-extrabold text-slate-900">Delete Account?</h3>
+        <p class="text-xs text-slate-500 mt-1">This will permanently clear your saved CARVEX profile, address, security settings, and active ads.</p>
+        <div class="flex gap-2 mt-5">
+            <button type="button" data-close-modal="delete-account-modal" class="flex-1 bg-slate-100 text-slate-700 font-bold text-xs py-3 rounded-xl">Cancel</button>
+            <button type="button" id="btn-confirm-delete-account" class="flex-1 bg-redUae-600 text-white font-bold text-xs py-3 rounded-xl">Yes, Delete</button>
+        </div>
+    </div>
+</div>
+
+<!-- Change Password Modal -->
+<div id="password-modal" class="fixed inset-0 z-[60] hidden modal-backdrop flex items-end justify-center">
+    <div class="bg-white w-full max-w-[430px] rounded-t-3xl p-5 animate-slide-up">
+        <div class="flex items-center justify-between mb-3">
+            <h3 class="text-sm font-bold text-slate-900">Change Password</h3>
+            <button type="button" data-close-modal="password-modal" class="w-8 h-8 rounded-full bg-slate-100 flex items-center justify-center text-slate-600"><i class="fa-solid fa-xmark"></i></button>
+        </div>
+        <form id="change-pw-form" class="space-y-3">
+            <input id="pw-current" type="password" placeholder="Current Password" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2.5 text-xs outline-none focus:border-emeraldUae-600">
+            <input id="pw-new" type="password" placeholder="New Password" required class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2.5 text-xs outline-none focus:border-emeraldUae-600">
+            <input id="pw-confirm" type="password" placeholder="Confirm New Password" required class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2.5 text-xs outline-none focus:border-emeraldUae-600">
+            <button type="submit" class="w-full bg-emeraldUae-600 text-white font-bold text-sm py-3 rounded-xl">Update Password</button>
+        </form>
+    </div>
+</div>
+
+<!-- ================= SINGLE CLEAN SCRIPT ================= -->
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+    const $ = id => document.getElementById(id);
+    const esc = s => String(s ?? '').replace(/[&<>"']/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
+
+    const STORAGE_KEY = 'carvex_user_data_v1';
+    const LOGIN_KEY = 'carvex_logged_in';
+    const LANG_KEY = 'carvex_lang';
+
+    const I18N = {
+        en: {
+            searchPlaceholder: 'Search CARVEX cars, bikes, plates...',
+            freeLaunch: 'FREE LAUNCH OFFER',
+            heroTitle: 'Buy, Sell & Rent Across\nAll 7 Emirates',
+            heroSub: 'Zero listing fees during launch. Verified UAE dealers & private sellers.',
+            placeFreeAd: 'Place Free Ad',
+            motorsTitle: 'Motors Classifieds',
+            nineCategories: '9 Categories',
+            featuredTitle: 'Featured in UAE',
+            viewAll: 'View All',
+            navHome: 'Home',
+            navFavorites: 'Favorites',
+            navPlaceAd: 'Place Ad',
+            navChat: 'Chat',
+            navMenu: 'Menu',
+            messagesTitle: 'Messages',
+            loginSignUp: 'Login / Sign Up',
+            myAds: 'My Ads',
+            mySearches: 'My Searches',
+            myBookings: 'My Bookings',
+            profile: 'Profile',
+            accountSettings: 'Account Settings',
+            notificationSettings: 'Notification Settings',
+            security: 'Security',
+            city: 'City',
+            language: 'Language',
+            support: 'Support',
+            callUs: 'Call Us',
+            legalHub: 'Legal Hub',
+            logout: 'Logout'
+        },
+        ar: {
+            searchPlaceholder: 'ابحث في كارفيكس عن سيارات، دراجات، لوحات...',
+            freeLaunch: 'عرض الإطلاق المجاني',
+            heroTitle: 'اشترِ وبِع واستأجر في\nجميع الإمارات السبع',
+            heroSub: 'إعلانات مجانية خلال فترة الإطلاق. وكلاء وأفراد موثوقون.',
+            placeFreeAd: 'أضف إعلان مجاني',
+            motorsTitle: 'إعلانات المحركات',
+            nineCategories: '9 فئات',
+            featuredTitle: 'مميزة في الإمارات',
+            viewAll: 'عرض الكل',
+            navHome: 'الرئيسية',
+            navFavorites: 'المفضلة',
+            navPlaceAd: 'أضف إعلان',
+            navChat: 'المحادثات',
+            navMenu: 'القائمة',
+            messagesTitle: 'الرسائل',
+            loginSignUp: 'تسجيل الدخول / حساب جديد',
+            myAds: 'إعلاناتي',
+            mySearches: 'عمليات البحث',
+            myBookings: 'حجوزاتي',
+            profile: 'الملف الشخصي',
+            accountSettings: 'إعدادات الحساب',
+            notificationSettings: 'إعدادات الإشعارات',
+            security: 'الأمان',
+            city: 'المدينة',
+            language: 'اللغة',
+            support: 'الدعم',
+            callUs: 'اتصل بنا',
+            legalHub: 'المركز القانوني',
+            logout: 'تسجيل الخروج'
+        }
+    };
+
+    const EMIRATES = ['Abu Dhabi', 'Ajman', 'Dubai', 'Fujairah', 'Ras Al Khaimah', 'Sharjah', 'Umm Al Quwain'];
+
+    const CATEGORIES = [
+        { name: 'Used Cars', icon: 'fa-car', color: 'text-emeraldUae-600 bg-emeraldUae-50' },
+        { name: 'New Cars', icon: 'fa-star', color: 'text-amber-600 bg-amber-50' },
+        { name: 'Rental Cars', icon: 'fa-key', color: 'text-blue-600 bg-blue-50' },
+        { name: 'Export Cars', icon: 'fa-ship', color: 'text-indigo-600 bg-indigo-50' },
+        { name: 'Motorcycles', icon: 'fa-motorcycle', color: 'text-redUae-600 bg-redUae-50' },
+        { name: 'Auto Accessories & Parts', icon: 'fa-screwdriver-wrench', color: 'text-slate-700 bg-slate-100' },
+        { name: 'Heavy Vehicles', icon: 'fa-truck-moving', color: 'text-orange-600 bg-orange-50' },
+        { name: 'Boats', icon: 'fa-anchor', color: 'text-cyan-600 bg-cyan-50' },
+        { name: 'Number Plates', icon: 'fa-rectangle-ad', color: 'text-emeraldUae-700 bg-emeraldUae-50' }
+    ];
+
+    const EXPORT_BRANDS = ['BMW', 'Cadillac', 'Chevrolet', 'Dodge', 'Ford', 'GMC', 'Honda', 'Hyundai', 'Jeep', 'Jetour', 'Kia', 'Land Rover', 'Lexus', 'Mercedes-Benz', 'Mitsubishi', 'Nissan', 'RAM', 'Suzuki', 'Toyota', 'Volkswagen'];
+
+    const BRAND_MODELS = {
+        'Acura': ['MDX', 'RDX', 'TLX'], 'Alfa Romeo': ['Giulia', 'Stelvio', 'Tonale'], 'Aston Martin': ['DB11', 'DBX', 'Vantage'],
+        'Audi': ['A3', 'A4', 'A6', 'A8', 'Q3', 'Q5', 'Q7', 'Q8', 'R8', 'RS6'], 'Bentley': ['Bentayga', 'Continental GT', 'Flying Spur'],
+        'BMW': ['3 Series', '5 Series', '7 Series', 'M3', 'M4', 'X3', 'X5', 'X6', 'X7'], 'BYD': ['Atto 3', 'Han', 'Seal'],
+        'Cadillac': ['CT5', 'Escalade', 'XT5', 'XT6'], 'Chevrolet': ['Camaro', 'Captiva', 'Corvette', 'Silverado', 'Suburban', 'Tahoe'],
+        'Dodge': ['Challenger', 'Charger', 'Durango', 'RAM 1500'], 'Ferrari': ['296 GTB', '488', 'F8 Tributo', 'Roma', 'SF90'],
+        'Ford': ['Bronco', 'Edge', 'Expedition', 'Explorer', 'F-150', 'Mustang', 'Ranger'], 'GMC': ['Acadia', 'Sierra', 'Terrain', 'Yukon'],
+        'Honda': ['Accord', 'Civic', 'CR-V', 'HR-V', 'Pilot'], 'Hyundai': ['Creta', 'Elantra', 'Palisade', 'Santa Fe', 'Sonata', 'Tucson'],
+        'Infiniti': ['Q50', 'QX50', 'QX55', 'QX60', 'QX80'], 'Jaguar': ['E-Pace', 'F-Pace', 'F-Type', 'XF'],
+        'Jeep': ['Cherokee', 'Grand Cherokee', 'Wrangler'], 'Jetour': ['Dashing', 'T2', 'X70', 'X90'],
+        'Kia': ['Carnival', 'Cerato', 'K5', 'Seltos', 'Sorento', 'Sportage', 'Telluride'], 'Lamborghini': ['Huracan', 'Revuelto', 'Urus'],
+        'Land Rover': ['Defender', 'Discovery', 'Range Rover', 'Range Rover Sport', 'Velar'], 'Lexus': ['ES', 'GX', 'IS', 'LX 600', 'NX', 'RX'],
+        'Maserati': ['Ghibli', 'Grecale', 'Levante'], 'Mazda': ['CX-5', 'CX-9', 'Mazda 3', 'Mazda 6'],
+        'Mercedes-Benz': ['A-Class', 'C-Class', 'E-Class', 'G-Class', 'GLE', 'GLS', 'S-Class'], 'MG': ['HS', 'MG 5', 'MG GT', 'RX5', 'ZS'],
+        'Mitsubishi': ['ASX', 'Eclipse Cross', 'L200', 'Montero Sport', 'Outlander', 'Pajero'], 'Nissan': ['Altima', 'Kicks', 'Maxima', 'Navara', 'Patrol', 'Sunny', 'X-Trail'],
+        'Porsche': ['911', 'Cayenne', 'Macan', 'Panamera', 'Taycan'], 'RAM': ['1500', '2500', 'TRX'],
+        'Rolls-Royce': ['Cullinan', 'Ghost', 'Phantom', 'Wraith'], 'Suzuki': ['Baleno', 'Ciaz', 'Ertiga', 'Grand Vitara', 'Jimny', 'Swift'],
+        'Tesla': ['Model 3', 'Model S', 'Model X', 'Model Y'],
+        'Toyota': ['4Runner', 'Avalon', 'Camry', 'Corolla', 'FJ Cruiser', 'Fortuner', 'Hilux', 'Land Cruiser', 'Prado', 'RAV4', 'Yaris'],
+        'Volkswagen': ['Golf', 'ID.4', 'Passat', 'Teramont', 'Tiguan', 'Touareg'], 'Volvo': ['XC40', 'XC60', 'XC90']
+    };
+
+    const SUB_CAT_TREE = {
+        'Motorcycles': {
+            'Sports Bike': [], 'Adventure Tourer': [], 'Cruiser': [], 'Chopper': [],
+            'Off-road': [], 'Scooter': [], 'Standard': [], 'Commuter': [],
+            'Cafe Racer': [], 'Trike': [], 'Trailer': [], 'Karting': [],
+            'Moped': [], 'Golf Cart': [], 'Others': []
+        },
+        'Auto Accessories & Parts': {
+            'Car / 4x4 Parts': ['AC & Heating Parts', 'Batteries', 'Brakes', 'Engine & Computer Parts', 'Exhaust', 'Air Intake', 'Interior Parts', 'Exterior Parts', 'Lighting', 'Suspension', 'Wheels', 'Tyres', 'Others'],
+            'Apparel & Merchandise': ['Helmets', 'Jackets', 'Gloves', 'Accessories'],
+            'Motorcycle Parts': ['Accessories', 'Body & Frame', 'Brakes & Suspension', 'Engine & Component', 'Lighting', 'Wheels & Tyres', 'Others'],
+            'Automotive Tools': ['Tool Accessories', 'Tool Sets', 'Tools'],
+            'Boat Parts': ['Body Parts & Accessories', 'Electronic Parts', 'Engine Parts', 'Plumbing & Ventilation', 'Sealing Gears', 'Others'],
+            'Other Vehicle Parts': []
+        },
+        'Heavy Vehicles': {
+            'Trucks': ['Cab Chassis', 'Cherry Picker', 'Crane Truck', 'Curtain Sider', 'Double Cab', 'Fire Truck', 'Prime Mover', 'Refrigerated Truck', 'Service Vehicle', 'Tipper', 'Tow & Tilt', 'Wrecker', 'Others'],
+            'Buses': ['City Bus', 'Coach', 'Coaster', 'School Bus', 'Other'],
+            'Forklifts': ['All Terrains', 'Diesel', 'Electric', 'Side Loader', 'Other'],
+            'Trailers': [],
+            'Cranes': ['All Terrain Cranes', 'Tower Cranes', 'Tractor Cranes', 'Tractor Loading', 'Others'],
+            'Tankers': ['Fiberglass Tank', 'Fuel Tank', 'Stainless Steel Tank', 'Water Tank', 'Other'],
+            'Parts & Engines': ['Bus Parts', 'Crane Parts', 'Forklift Parts', 'Trailer Parts', 'Tanker Parts', 'Truck Parts', 'Other Parts'],
+            'Aircrafts': [],
+            'Other Heavy Vehicles': ['Agriculture Vehicles', 'Excavator', 'Road Roller', 'RVs & Motor Homes', 'Site Dumpers', 'Sweepers', 'Tractors', 'Wheel Loaders', 'Winkers']
+        },
+        'Boats': { 'Motor Boats': [], 'Sail Boats': [], 'Row & Pedal Boats': [] },
+        'Number Plates': { 'Abu Dhabi': [], 'Ajman': [], 'Dubai': [], 'Fujairah': [], 'Ras Al Khaimah': [], 'Sharjah': [], 'Umm Al Quwain': [] }
+    };
+
+    const makeImgs = (brand, color = '0f172a') => [
+        `https://placehold.co/600x380/${color}/ffffff?text=${encodeURIComponent(brand + '+Front')}`,
+        `https://placehold.co/600x380/1e293b/ffffff?text=${encodeURIComponent(brand + '+Interior')}`,
+        `https://placehold.co/600x380/047857/ffffff?text=${encodeURIComponent(brand + '+Rear+View')}`,
+        `https://placehold.co/600x380/334155/10b981?text=${encodeURIComponent(brand + '+Engine')}`
+    ];
+
+    let listings = [
+        { id: 1, category: 'Used Cars', brand: 'Toyota', model: 'Land Cruiser', title: '2024 Toyota Land Cruiser GXR', price: 289000, year: 2024, km: 18500, spec: 'GCC', sellerType: 'Dealership', city: 'Dubai', bodyType: 'SUV', inspected: true, seller: 'Al Futtaim Auto', phone: '971501234567', img: makeImgs('Land Cruiser', '065f46')[0], images: makeImgs('Land Cruiser', '065f46') },
+        { id: 2, category: 'Used Cars', brand: 'Nissan', model: 'Patrol', title: '2023 Nissan Patrol Platinum V8', price: 265000, year: 2023, km: 31000, spec: 'GCC', sellerType: 'Dealer', city: 'Abu Dhabi', bodyType: 'SUV', inspected: true, seller: 'Capital Motors', phone: '971502345678', img: makeImgs('Nissan Patrol', '0f172a')[0], images: makeImgs('Nissan Patrol', '0f172a') },
+        { id: 3, category: 'Used Cars', brand: 'Toyota', model: 'Camry', title: '2022 Toyota Camry GLE', price: 82000, year: 2022, km: 48000, spec: 'GCC', sellerType: 'Owner', city: 'Sharjah', bodyType: 'Sedan', inspected: true, seller: 'Mohammed Ali', phone: '971503456789', img: makeImgs('Toyota Camry', '1e3a8a')[0], images: makeImgs('Toyota Camry', '1e3a8a') },
+        { id: 4, category: 'Used Cars', brand: 'Mercedes-Benz', model: 'G-Class', title: '2024 Mercedes-Benz G63 AMG', price: 795000, year: 2024, km: 9200, spec: 'GCC', sellerType: 'Certified Pre-Owned', city: 'Dubai', bodyType: 'SUV', inspected: true, seller: 'Gargash Motors', phone: '971504567890', img: makeImgs('G63 AMG', '111827')[0], images: makeImgs('G63 AMG', '111827') },
+        { id: 5, category: 'Used Cars', brand: 'BMW', model: 'X5', title: '2023 BMW X5 xDrive40i', price: 298000, year: 2023, km: 22400, spec: 'GCC', sellerType: 'Dealer', city: 'Dubai', bodyType: 'SUV', inspected: true, seller: 'CARVEX Auto Mall', phone: '971505678901', img: makeImgs('BMW X5', '1d4ed8')[0], images: makeImgs('BMW X5', '1d4ed8') },
+        { id: 6, category: 'Used Cars', brand: 'Audi', model: 'Q8', title: '2023 Audi Q8 S-Line', price: 279000, year: 2023, km: 19000, spec: 'European', sellerType: 'Dealer', city: 'Dubai', bodyType: 'SUV', inspected: true, seller: 'Apex Motors', phone: '971506789012', img: makeImgs('Audi Q8', '374151')[0], images: makeImgs('Audi Q8', '374151') },
+        { id: 7, category: 'Used Cars', brand: 'Ford', model: 'Mustang', title: '2022 Ford Mustang GT 5.0', price: 148000, year: 2022, km: 36000, spec: 'American', sellerType: 'Owner', city: 'Ajman', bodyType: 'Coupe', inspected: false, seller: 'Tariq Hassan', phone: '971507890123', img: makeImgs('Mustang GT', '991b1b')[0], images: makeImgs('Mustang GT', '991b1b') },
+        { id: 8, category: 'Used Cars', brand: 'Porsche', model: '911', title: '2023 Porsche 911 Carrera', price: 540000, year: 2023, km: 8500, spec: 'GCC', sellerType: 'Certified Pre-Owned', city: 'Dubai', bodyType: 'Coupe', inspected: true, seller: 'Porsche Approved', phone: '971508901234', img: makeImgs('Porsche 911', '064e3b')[0], images: makeImgs('Porsche 911', '064e3b') },
+        { id: 9, category: 'Used Cars', brand: 'Tesla', model: 'Model 3', title: '2024 Tesla Model 3 Long Range', price: 162000, year: 2024, km: 11200, spec: 'GCC', sellerType: 'Owner', city: 'Abu Dhabi', bodyType: 'Sedan', inspected: true, seller: 'Sarah Khalid', phone: '971509012345', img: makeImgs('Tesla Model 3', '0284c7')[0], images: makeImgs('Tesla Model 3', '0284c7') },
+        { id: 10, category: 'Used Cars', brand: 'Lexus', model: 'LX 600', title: '2024 Lexus LX 600 VIP', price: 525000, year: 2024, km: 6400, spec: 'GCC', sellerType: 'Dealership', city: 'Dubai', bodyType: 'SUV', inspected: true, seller: 'Lexus UAE', phone: '971501112233', img: makeImgs('Lexus LX 600', '1f2937')[0], images: makeImgs('Lexus LX 600', '1f2937') },
+        { id: 11, category: 'New Cars', brand: 'Jetour', model: 'T2', title: '2026 Jetour T2 Luxury (Zero KM)', price: 146000, year: 2026, km: 0, spec: 'GCC', sellerType: 'Dealership', city: 'Dubai', bodyType: 'SUV', inspected: true, seller: 'Elite Cars UAE', phone: '971502223344', img: makeImgs('Jetour T2', '047857')[0], images: makeImgs('Jetour T2', '047857') },
+        { id: 12, category: 'New Cars', brand: 'Land Rover', model: 'Defender', title: '2026 Land Rover Defender 110', price: 395000, year: 2026, km: 0, spec: 'GCC', sellerType: 'Dealership', city: 'Abu Dhabi', bodyType: 'SUV', inspected: true, seller: 'Premier Motors', phone: '971503334455', img: makeImgs('Defender 110', '0f172a')[0], images: makeImgs('Defender 110', '0f172a') },
+        { id: 13, category: 'Rental Cars', rentalPlan: 'Daily', brand: 'Lamborghini', model: 'Huracan', title: 'Lamborghini Huracan Evo Spyder', price: 2999, year: 2024, km: 12000, spec: 'GCC', sellerType: 'Dealer', city: 'Dubai', bodyType: 'Sports Car', inspected: true, seller: 'VIP Rent A Car', phone: '971504445566', img: makeImgs('Huracan Evo', 'b91c1c')[0], images: makeImgs('Huracan Evo', 'b91c1c') },
+        { id: 14, category: 'Rental Cars', rentalPlan: 'Daily', brand: 'Nissan', model: 'Patrol', title: 'Nissan Patrol Titanium Rental', price: 450, year: 2024, km: 28000, spec: 'GCC', sellerType: 'Dealer', city: 'Dubai', bodyType: 'SUV', inspected: true, seller: 'Fast Drive UAE', phone: '971505556677', img: makeImgs('Patrol Rental', '0369a1')[0], images: makeImgs('Patrol Rental', '0369a1') },
+        { id: 15, category: 'Rental Cars', rentalPlan: 'Weekly', brand: 'Toyota', model: 'Camry', title: 'Toyota Camry Sedan Weekly', price: 1150, year: 2024, km: 15000, spec: 'GCC', sellerType: 'Dealer', city: 'Sharjah', bodyType: 'Sedan', inspected: true, seller: 'Gulf Rentals', phone: '971506667788', img: makeImgs('Camry Weekly', '059669')[0], images: makeImgs('Camry Weekly', '059669') },
+        { id: 16, category: 'Rental Cars', rentalPlan: 'Monthly', brand: 'Ford', model: 'Mustang', title: 'Ford Mustang Coupe Monthly', price: 5400, year: 2023, km: 21000, spec: 'GCC', sellerType: 'Dealer', city: 'Dubai', bodyType: 'Coupe', inspected: true, seller: 'Prime Drive', phone: '971507778899', img: makeImgs('Mustang Coupe', '7f1d1d')[0], images: makeImgs('Mustang Coupe', '7f1d1d') },
+        { id: 17, category: 'Export Cars', brand: 'Toyota', model: 'Hilux', title: '2025 Toyota Hilux Adventure Export', price: 118000, year: 2025, km: 100, spec: 'GCC', sellerType: 'Dealer', city: 'Dubai', bodyType: 'Pickup Truck', inspected: true, seller: 'Ras Al Khor Export', phone: '971508889900', img: makeImgs('Hilux Export', '065f46')[0], images: makeImgs('Hilux Export', '065f46') },
+        { id: 18, category: 'Export Cars', brand: 'Mitsubishi', model: 'Pajero', title: '2024 Mitsubishi Pajero 3.5L Export', price: 96000, year: 2024, km: 50, spec: 'GCC', sellerType: 'Dealer', city: 'Sharjah', bodyType: 'SUV', inspected: true, seller: 'Souq Al Haraj', phone: '971509990011', img: makeImgs('Pajero Export', '1e293b')[0], images: makeImgs('Pajero Export', '1e293b') },
+        { id: 19, category: 'Motorcycles', subCat: 'Sports Bike', brand: 'Yamaha', model: 'R1', title: '2023 Yamaha YZF-R1M 1000cc', price: 68000, year: 2023, km: 4200, spec: 'GCC', sellerType: 'Owner', city: 'Dubai', bodyType: 'Sports Bike', inspected: true, seller: 'Zaid Omar', phone: '971501212121', img: makeImgs('Yamaha R1M', '1d4ed8')[0], images: makeImgs('Yamaha R1M', '1d4ed8') },
+        { id: 20, category: 'Motorcycles', subCat: 'Cruiser', brand: 'Harley-Davidson', model: 'Fat Boy', title: '2022 Harley-Davidson Fat Boy', price: 59000, year: 2022, km: 7800, spec: 'GCC', sellerType: 'Dealer', city: 'Abu Dhabi', bodyType: 'Cruiser', inspected: true, seller: 'Moto Hub UAE', phone: '971502323232', img: makeImgs('Harley FatBoy', '0f172a')[0], images: makeImgs('Harley FatBoy', '0f172a') },
+        { id: 21, category: 'Auto Accessories & Parts', subCat: 'Car / 4x4 Parts', subSubCat: 'Suspension', brand: 'Generic', model: '4x4 Kit', title: 'King Off-Road Suspension Kit (Patrol)', price: 11500, year: 2025, km: 0, spec: 'GCC', sellerType: 'Dealer', city: 'Dubai', bodyType: 'Parts', inspected: false, seller: 'Desert 4x4 Parts', phone: '971503434343', img: makeImgs('4x4 Suspension', '334155')[0], images: makeImgs('4x4 Suspension', '334155') },
+        { id: 22, category: 'Heavy Vehicles', subCat: 'Trucks', subSubCat: 'Tipper', brand: 'Mercedes-Benz', model: 'Actros', title: '2021 Mercedes Actros Tipper Truck', price: 245000, year: 2021, km: 142000, spec: 'European', sellerType: 'Dealer', city: 'Sharjah', bodyType: 'Truck', inspected: true, seller: 'Al Sajaa Trucks', phone: '971505656565', img: makeImgs('Actros Tipper', 'c2410c')[0], images: makeImgs('Actros Tipper', 'c2410c') },
+        { id: 23, category: 'Boats', subCat: 'Motor Boats', brand: 'Azimut', model: '55ft', title: 'Azimut 55ft Luxury Motor Yacht', price: 1850000, year: 2020, km: 340, spec: 'European', sellerType: 'Dealer', city: 'Dubai', bodyType: 'Motor Boats', inspected: true, seller: 'Marina Yachts', phone: '971507878787', img: makeImgs('Azimut Yacht', '0e7490')[0], images: makeImgs('Azimut Yacht', '0e7490') },
+        { id: 24, category: 'Number Plates', subCat: 'Dubai', brand: 'Dubai', model: 'A 7788', title: 'Dubai Plate A 7788 (4-Digit)', price: 135000, year: 2025, km: 0, spec: 'GCC', sellerType: 'Owner', city: 'Dubai', bodyType: 'Plate', inspected: true, seller: 'VIP Plates DXB', phone: '971509191919', img: makeImgs('DXB A 7788', 'dc2626')[0], images: makeImgs('DXB A 7788', 'dc2626') }
+    ];
+
+    const blankUserData = () => ({
+        firstName: '', lastName: '', dob: '', nationality: '', gender: '',
+        emirate: '', street: '',
+        email: '', password: '', phone: '', biometric: false,
+        avatarBase64: '', joinedDate: new Date().toLocaleDateString('en-GB', { month: 'short', year: 'numeric' }),
+        social: { Google: false, Apple: false, Facebook: false }
+    });
+
+    function loadUserData() {
+        try {
+            const raw = localStorage.getItem(STORAGE_KEY);
+            if (!raw) return blankUserData();
+            return { ...blankUserData(), ...JSON.parse(raw) };
+        } catch {
+            return blankUserData();
+        }
+    }
+
+    function saveUserData() {
+        try { localStorage.setItem(STORAGE_KEY, JSON.stringify(userData)); } catch {}
+    }
+
+    let isLoggedIn = localStorage.getItem(LOGIN_KEY) === 'true';
+    let currentLang = localStorage.getItem(LANG_KEY) === 'ar' ? 'ar' : 'en';
+    let userData = loadUserData();
+    let favorites = [1, 4];
+    let myAdIds = [];
+    let currentCat = null;
+    let catStep = 'list';
+    let selectedBrand = null;
+    let selectedModel = null;
+    let selectedSubCat = null;
+    let selectedSubSubCat = null;
+    let rentalPlan = 'Daily';
+    let rentalBody = 'All';
+    let activeFilters = { city: '', minPrice: '', maxPrice: '', minYear: '', maxKm: '', spec: '', sellerType: '', bodyType: '', inspectedOnly: false };
+    let adInsured = 'Yes';
+    let adImages = new Array(8).fill(null);
+    let activeUploadSlot = 0;
+    let currentDetailItem = null;
+    let detailSlideIndex = 0;
+    let detailTouchStartX = 0;
+    let prevViewBeforeDetail = 'home';
+
+    // Voice AI state
+    let aiTtsEnabled = true;
+    let isRecording = false;
+    let mediaRecorder = null;
+    let recordedChunks = [];
+    let recognition = null;
+
+    const showToast = msg => {
+        const t = $('toast');
+        t.textContent = msg;
+        t.classList.remove('opacity-0');
+        clearTimeout(t._timer);
+        t._timer = setTimeout(() => t.classList.add('opacity-0'), 2200);
+    };
+    const openModal = id => $(id)?.classList.remove('hidden');
+    const closeModal = id => $(id)?.classList.add('hidden');
+
+    // -------- LANGUAGE (EN / AR + RTL) --------
+    function applyLanguage(lang) {
+        currentLang = lang === 'ar' ? 'ar' : 'en';
+        try { localStorage.setItem(LANG_KEY, currentLang); } catch {}
+        document.documentElement.lang = currentLang;
+        document.documentElement.dir = currentLang === 'ar' ? 'rtl' : 'ltr';
+        $('menu-lang-select').value = currentLang;
+        const dict = I18N[currentLang];
+        document.querySelectorAll('[data-i18n]').forEach(el => {
+            const key = el.dataset.i18n;
+            if (dict[key]) el.innerHTML = esc(dict[key]).replace(/\n/g, '<br>');
+        });
+        document.querySelectorAll('[data-i18n-placeholder]').forEach(el => {
+            const key = el.dataset.i18nPlaceholder;
+            if (dict[key]) el.placeholder = dict[key];
+        });
+    }
+
+    // -------- AVATAR & LOGIN/LOGOUT SYNC --------
+    function getInitials(first, last) {
+        const f = (first || '').trim();
+        const l = (last || '').trim();
+        if (f && l) return (f[0] + l[0]).toUpperCase();
+        if (f) return f.slice(0, 2).toUpperCase();
+        if (l) return l.slice(0, 2).toUpperCase();
+        return '';
+    }
+
+    function renderAvatarInto(el, sizeClass = 'text-xl') {
+        if (!el) return;
+        if (userData.avatarBase64) {
+            el.innerHTML = `<img src="${userData.avatarBase64}" alt="Profile Photo" class="w-full h-full object-cover rounded-full">`;
+            return;
+        }
+        const initials = getInitials(userData.firstName, userData.lastName);
+        if (initials) {
+            el.innerHTML = `<div class="w-full h-full rounded-full bg-gradient-to-br from-emeraldUae-500 to-emeraldUae-700 text-white font-extrabold ${sizeClass} flex items-center justify-center tracking-wide">${esc(initials)}</div>`;
+        } else {
+            el.innerHTML = `<div class="w-full h-full rounded-full bg-slate-100 text-slate-400 flex items-center justify-center ${sizeClass}"><i class="fa-solid fa-user"></i></div>`;
+        }
+    }
+
+    function syncUserUI() {
+        const fullName = `${(userData.firstName || '').trim()} ${(userData.lastName || '').trim()}`.trim();
+        $('menu-user-name').textContent = isLoggedIn ? (fullName || 'CARVEX Member') : 'Guest User';
+        $('menu-user-subtitle').textContent = isLoggedIn ? (fullName ? 'View & edit profile' : 'Tap to set up profile') : 'Sign in to unlock full features';
+        $('menu-verified-badge').classList.toggle('hidden', !isLoggedIn);
+        $('menu-joined-date').textContent = isLoggedIn ? `Joined on: ${userData.joinedDate}` : '';
+
+        // Conditional Login CTA vs Logout Button
+        $('btn-menu-login-cta').classList.toggle('hidden', isLoggedIn);
+        $('btn-menu-logout').classList.toggle('hidden', !isLoggedIn);
+
+        renderAvatarInto($('menu-avatar-display'), 'text-lg');
+        renderAvatarInto($('profile-avatar-display'), 'text-2xl');
+        $('btn-remove-avatar').classList.toggle('hidden', !userData.avatarBase64);
+
+        $('prof-first-name').value = userData.firstName || '';
+        $('prof-last-name').value = userData.lastName || '';
+        $('prof-dob').value = userData.dob || '';
+        $('prof-nationality').value = userData.nationality || '';
+        $('prof-gender').value = userData.gender || '';
+        $('addr-emirate').value = userData.emirate || '';
+        $('addr-street').value = userData.street || '';
+        $('menu-city-select').value = userData.emirate || '';
+        $('sec-email-input').value = userData.email || '';
+        $('sec-password-input').value = userData.password || '';
+        $('acc-phone-input').value = userData.phone || '';
+        $('sec-wa-display').textContent = userData.phone ? `+971 ${userData.phone}` : 'Not linked yet';
+        $('sec-wa-display').className = userData.phone ? 'text-xs font-bold text-slate-900 mt-0.5' : 'text-xs font-bold text-slate-400 mt-0.5';
+        $('sec-biometric-toggle').checked = Boolean(userData.biometric);
+
+        document.querySelectorAll('.social-link-btn').forEach(btn => {
+            const on = Boolean(userData.social[btn.dataset.social]);
+            btn.textContent = on ? 'Connected' : 'Link';
+            btn.className = `social-link-btn px-3.5 py-1.5 rounded-xl text-xs font-bold border ${on ? 'border-emeraldUae-600 text-emeraldUae-700 bg-emeraldUae-50' : 'border-slate-200 text-slate-600 bg-slate-50'}`;
+        });
+    }
+
+    function setLoggedInState(val) {
+        isLoggedIn = Boolean(val);
+        try { localStorage.setItem(LOGIN_KEY, String(isLoggedIn)); } catch {}
+        syncUserUI();
+    }
+
+    function switchTab(tab) {
+        $('az-sidebar').classList.add('hidden');
+        $('detail-sticky-bar').classList.add('hidden');
+        $('main-bottom-nav').classList.remove('hidden');
+        document.querySelectorAll('.view-section').forEach(el => el.classList.add('hidden'));
+        const target = $('view-' + tab);
+        if (target) target.classList.remove('hidden');
+        document.querySelectorAll('.nav-btn').forEach(btn => {
+            if (btn.dataset.tab !== 'post') {
+                btn.classList.toggle('text-emeraldUae-700', btn.dataset.tab === tab);
+                btn.classList.toggle('text-slate-400', btn.dataset.tab !== tab);
+            }
+        });
+        if (tab === 'favorites') renderFavorites();
+        if (tab === 'chat') renderChatThreads();
+        if (tab === 'menu') $('my-ads-count').textContent = myAdIds.length + ' active';
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function cardHTML(item) {
+        const isFav = favorites.includes(item.id);
+        const suffix = item.category === 'Rental Cars' ? (item.rentalPlan === 'Daily' ? '/day' : item.rentalPlan === 'Weekly' ? '/wk' : '/mo') : '';
+        return `
+            <div data-open-detail="${item.id}" class="listing-card bg-white rounded-2xl overflow-hidden shadow-sm border border-slate-200 flex gap-3 p-2.5 cursor-pointer hover:border-emeraldUae-500 transition">
+                <div class="relative w-28 h-24 rounded-xl overflow-hidden bg-slate-100 shrink-0">
+                    <img src="${item.img}" alt="${esc(item.title)}" class="w-full h-full object-cover">
+                    <button type="button" data-fav-id="${item.id}" class="fav-toggle-btn absolute top-1.5 right-1.5 w-7 h-7 rounded-full bg-white/90 flex items-center justify-center shadow">
+                        <i class="${isFav ? 'fa-solid text-redUae-600' : 'fa-regular text-slate-600'} fa-heart text-xs"></i>
+                    </button>
+                    ${item.inspected ? '<span class="absolute bottom-1.5 left-1.5 bg-emeraldUae-600 text-white text-[9px] font-bold px-1.5 py-0.5 rounded">Inspected</span>' : ''}
+                </div>
+                <div class="flex-1 min-w-0 flex flex-col justify-between py-0.5">
+                    <div>
+                        <p class="text-sm font-extrabold text-slate-900">AED ${item.price.toLocaleString()}<span class="text-[10px] font-semibold text-slate-400">${suffix}</span></p>
+                        <p class="text-xs font-bold text-slate-800 truncate mt-0.5">${esc(item.title)}</p>
+                    </div>
+                    <div class="flex flex-wrap items-center gap-1.5 text-[10px] text-slate-500 mt-1">
+                        <span class="bg-slate-100 px-1.5 py-0.5 rounded font-semibold">${item.year}</span>
+                        <span class="bg-slate-100 px-1.5 py-0.5 rounded font-semibold">${item.km ? item.km.toLocaleString() + ' km' : 'New'}</span>
+                        <span class="bg-slate-100 px-1.5 py-0.5 rounded font-semibold">${esc(item.spec)}</span>
+                    </div>
+                    <p class="text-[10px] text-slate-400 truncate mt-1"><i class="fa-solid fa-location-dot text-redUae-500 ltr:mr-1 rtl:ml-1"></i>${esc(item.city)} • ${esc(item.seller)}</p>
+                </div>
+            </div>`;
+    }
+
+    function renderHome() {
+        $('home-categories-grid').innerHTML = CATEGORIES.map(c => `
+            <button type="button" data-open-cat="${esc(c.name)}" class="cat-tile-btn bg-white rounded-2xl p-3 shadow-sm border border-slate-200 flex flex-col items-center gap-2 hover:border-emeraldUae-600 transition text-center">
+                <span class="w-11 h-11 rounded-2xl ${c.color} flex items-center justify-center text-lg"><i class="fa-solid ${c.icon}"></i></span>
+                <span class="text-[10px] font-bold text-slate-800 leading-tight">${esc(c.name)}</span>
+            </button>`).join('');
+        $('home-featured-list').innerHTML = listings.slice(0, 6).map(cardHTML).join('');
+    }
+
+    function runGlobalSearch() {
+        const q = $('global-search-input').value.trim();
+        const ql = q.toLowerCase();
+        const matched = q ? listings.filter(l =>
+            [l.title, l.brand, l.model, l.category, l.city, l.spec, l.subCat || '', l.subSubCat || ''].join(' ').toLowerCase().includes(ql)
+        ) : listings;
+        $('search-results-heading').textContent = q ? `Browsing results for: "${q}"` : 'Browsing all CARVEX listings';
+        $('search-results-count').textContent = `${matched.length} listing${matched.length === 1 ? '' : 's'} found`;
+        $('search-results-list').innerHTML = matched.length
+            ? matched.map(cardHTML).join('')
+            : `<div class="bg-white rounded-2xl p-8 text-center border border-slate-200"><i class="fa-solid fa-magnifying-glass text-2xl text-slate-300 mb-2"></i><p class="text-sm font-bold text-slate-700">No matches found</p><p class="text-xs text-slate-400 mt-1">Try searching Toyota, Patrol, Dubai Plate, or Truck.</p></div>`;
+        switchTab('search');
+    }
+
+    function renderAZSidebar(letters) {
+        const sb = $('az-sidebar');
+        if (!letters.length) { sb.classList.add('hidden'); return; }
+        sb.innerHTML = letters.map(l => `<button type="button" data-az-jump="${l}" class="az-letter-btn">${l}</button>`).join('');
+        sb.classList.remove('hidden');
+    }
+
+    function getFilteredListings() {
+        const q = ($('cat-search-input').value || '').trim().toLowerCase();
+        return listings.filter(l => {
+            if (currentCat && l.category !== currentCat) return false;
+            if (selectedBrand && l.brand !== selectedBrand) return false;
+            if (selectedModel && l.model !== selectedModel) return false;
+            if (selectedSubCat && l.subCat !== selectedSubCat) return false;
+            if (selectedSubSubCat && l.subSubCat !== selectedSubSubCat) return false;
+            if (currentCat === 'Rental Cars') {
+                if (l.rentalPlan !== rentalPlan) return false;
+                if (rentalBody !== 'All' && l.bodyType !== rentalBody) return false;
+            }
+            if (q && ![l.title, l.brand, l.model, l.city, l.spec].join(' ').toLowerCase().includes(q)) return false;
+            if (activeFilters.city && l.city !== activeFilters.city) return false;
+            if (activeFilters.minPrice && l.price < Number(activeFilters.minPrice)) return false;
+            if (activeFilters.maxPrice && l.price > Number(activeFilters.maxPrice)) return false;
+            if (activeFilters.minYear && l.year < Number(activeFilters.minYear)) return false;
+            if (activeFilters.maxKm && l.km > Number(activeFilters.maxKm)) return false;
+            if (activeFilters.spec && l.spec !== activeFilters.spec) return false;
+            if (activeFilters.sellerType && l.sellerType !== activeFilters.sellerType) return false;
+            if (activeFilters.bodyType && l.bodyType !== activeFilters.bodyType) return false;
+            if (activeFilters.inspectedOnly && !l.inspected) return false;
+            return true;
+        });
+    }
+
+    function renderCategoryView() {
+        $('az-sidebar').classList.add('hidden');
+        $('cat-title').textContent = selectedModel ? `${selectedBrand} ${selectedModel}` : (selectedBrand || selectedSubSubCat || selectedSubCat || currentCat);
+        const body = $('cat-dynamic-body');
+        const q = ($('cat-search-input').value || '').trim().toLowerCase();
+
+        if (currentCat === 'Used Cars' && catStep === 'brands') {
+            $('cat-subtitle').textContent = 'Select a Brand (A–Z)';
+            const brands = Object.keys(BRAND_MODELS).sort().filter(b => b.toLowerCase().includes(q));
+            const grouped = {};
+            brands.forEach(b => { const ch = b[0].toUpperCase(); (grouped[ch] = grouped[ch] || []).push(b); });
+            const letters = Object.keys(grouped).sort();
+            body.innerHTML = letters.map(l => `
+                <div id="az-sec-${l}">
+                    <div class="az-sticky-header bg-slate-100/95 px-3 py-1 rounded-lg text-[11px] font-extrabold text-emeraldUae-700 mb-1">${l}</div>
+                    <div class="bg-white rounded-2xl border border-slate-200 divide-y divide-slate-100 overflow-hidden mb-2">
+                        ${grouped[l].map(b => `<button type="button" data-pick-brand="${esc(b)}" class="w-full px-4 py-3 flex items-center justify-between text-xs font-bold text-slate-800 hover:bg-emeraldUae-50"><span>${esc(b)}</span><i class="fa-solid fa-chevron-right text-[10px] text-slate-300"></i></button>`).join('')}
+                    </div>
+                </div>`).join('') || `<p class="text-xs text-slate-500 text-center py-6">No brands found</p>`;
+            renderAZSidebar(letters);
+            return;
+        }
+
+        if (currentCat === 'Used Cars' && catStep === 'models' && selectedBrand) {
+            $('cat-subtitle').textContent = `${selectedBrand} — Select a Model`;
+            const models = (BRAND_MODELS[selectedBrand] || []).slice().sort().filter(m => m.toLowerCase().includes(q));
+            const grouped = {};
+            models.forEach(m => { const ch = m[0].toUpperCase(); (grouped[ch] = grouped[ch] || []).push(m); });
+            const letters = Object.keys(grouped).sort();
+            body.innerHTML = `
+                <button type="button" id="btn-view-all-brand" class="w-full bg-emeraldUae-600 text-white font-bold text-xs py-2.5 rounded-xl shadow">View All ${esc(selectedBrand)} Listings</button>
+                ${letters.map(l => `
+                    <div id="az-sec-${l}">
+                        <div class="az-sticky-header bg-slate-100/95 px-3 py-1 rounded-lg text-[11px] font-extrabold text-emeraldUae-700 mb-1">${l}</div>
+                        <div class="bg-white rounded-2xl border border-slate-200 divide-y divide-slate-100 overflow-hidden mb-2">
+                            ${grouped[l].map(m => `<button type="button" data-pick-model="${esc(m)}" class="w-full px-4 py-3 flex items-center justify-between text-xs font-bold text-slate-800 hover:bg-emeraldUae-50"><span>${esc(m)}</span><i class="fa-solid fa-chevron-right text-[10px] text-slate-300"></i></button>`).join('')}
+                        </div>
+                    </div>`).join('')}`;
+            renderAZSidebar(letters);
+            return;
+        }
+
+        let extraHTML = '';
+        if (currentCat === 'Export Cars') {
+            extraHTML += `<div class="flex gap-1.5 overflow-x-auto no-scrollbar pb-1">
+                <button type="button" data-export-brand="" class="shrink-0 px-3 py-1.5 rounded-full text-[11px] font-bold border ${!selectedBrand ? 'bg-slate-900 text-white border-slate-900' : 'bg-white text-slate-600 border-slate-200'}">All</button>
+                ${EXPORT_BRANDS.map(b => `<button type="button" data-export-brand="${esc(b)}" class="shrink-0 px-3 py-1.5 rounded-full text-[11px] font-bold border ${selectedBrand === b ? 'bg-slate-900 text-white border-slate-900' : 'bg-white text-slate-600 border-slate-200'}">${esc(b)}</button>`).join('')}
+            </div>`;
+        }
+        if (currentCat === 'Rental Cars') {
+            extraHTML += `
+                <div class="grid grid-cols-3 gap-1.5 bg-slate-200/70 p-1 rounded-2xl">
+                    ${['Daily', 'Weekly', 'Monthly'].map(p => `<button type="button" data-rental-plan="${p}" class="py-2 rounded-xl text-xs font-bold ${rentalPlan === p ? 'bg-white text-emeraldUae-700 shadow-sm' : 'text-slate-600'}">${p}</button>`).join('')}
+                </div>
+                <div class="flex gap-1.5 overflow-x-auto no-scrollbar pb-1">
+                    ${['All', 'SUV', 'Sedan', 'Coupe', 'Sports Car'].map(bt => `<button type="button" data-rental-body="${bt}" class="shrink-0 px-3 py-1.5 rounded-full text-[11px] font-bold border ${rentalBody === bt ? 'bg-emeraldUae-600 text-white border-emeraldUae-600' : 'bg-white text-slate-600 border-slate-200'}">${bt}</button>`).join('')}
+                </div>`;
+        }
+        if (SUB_CAT_TREE[currentCat]) {
+            const level1 = Object.keys(SUB_CAT_TREE[currentCat]);
+            extraHTML += `<div class="flex gap-1.5 overflow-x-auto no-scrollbar pb-1">
+                <button type="button" data-pick-subcat="" class="shrink-0 px-3 py-1.5 rounded-full text-[11px] font-bold border ${!selectedSubCat ? 'bg-slate-900 text-white border-slate-900' : 'bg-white text-slate-600 border-slate-200'}">All</button>
+                ${level1.map(s => `<button type="button" data-pick-subcat="${esc(s)}" class="shrink-0 px-3 py-1.5 rounded-full text-[11px] font-bold border ${selectedSubCat === s ? 'bg-slate-900 text-white border-slate-900' : 'bg-white text-slate-600 border-slate-200'}">${esc(s)}</button>`).join('')}
+            </div>`;
+            if (selectedSubCat && SUB_CAT_TREE[currentCat][selectedSubCat]?.length) {
+                extraHTML += `<div class="flex gap-1.5 overflow-x-auto no-scrollbar pb-1">
+                    ${SUB_CAT_TREE[currentCat][selectedSubCat].map(ss => `<button type="button" data-pick-subsubcat="${esc(ss)}" class="shrink-0 px-2.5 py-1 rounded-lg text-[10px] font-bold border ${selectedSubSubCat === ss ? 'bg-emeraldUae-600 text-white border-emeraldUae-600' : 'bg-emeraldUae-50 text-emeraldUae-700 border-emeraldUae-200'}">${esc(ss)}</button>`).join('')}
+                </div>`;
+            }
+        }
+
+        const quickBar = `
+            <div class="flex gap-1.5 overflow-x-auto no-scrollbar pb-1">
+                <button type="button" id="btn-open-all-filters" class="shrink-0 bg-emeraldUae-600 text-white px-3 py-1.5 rounded-full text-[11px] font-bold flex items-center gap-1"><i class="fa-solid fa-sliders"></i> All Filters</button>
+                <button type="button" data-quick-toggle="inspected" class="shrink-0 px-3 py-1.5 rounded-full text-[11px] font-bold border ${activeFilters.inspectedOnly ? 'bg-emeraldUae-50 border-emeraldUae-600 text-emeraldUae-700' : 'bg-white border-slate-200 text-slate-600'}">Inspected</button>
+                <button type="button" data-quick-spec="GCC" class="shrink-0 px-3 py-1.5 rounded-full text-[11px] font-bold border ${activeFilters.spec === 'GCC' ? 'bg-emeraldUae-50 border-emeraldUae-600 text-emeraldUae-700' : 'bg-white border-slate-200 text-slate-600'}">GCC Spec</button>
+                <button type="button" id="btn-quick-reset" class="shrink-0 px-3 py-1.5 rounded-full text-[11px] font-bold bg-redUae-50 text-redUae-600 border border-redUae-200">Reset</button>
+            </div>`;
+
+        const results = getFilteredListings();
+        $('cat-subtitle').textContent = `${results.length} listing${results.length === 1 ? '' : 's'} found`;
+        body.innerHTML = extraHTML + quickBar + (results.length
+            ? `<div class="space-y-3">${results.map(cardHTML).join('')}</div>`
+            : `<div class="bg-white rounded-2xl p-8 text-center border border-slate-200"><p class="text-sm font-bold text-slate-700">No matching listings</p><p class="text-xs text-slate-400 mt-1">Try adjusting or resetting your filters.</p></div>`);
+    }
+
+    function openFiltersDrawer() {
+        $('filters-drawer-body').innerHTML = `
+            <div class="grid grid-cols-2 gap-2.5">
+                <div><label class="font-bold text-slate-700 block mb-1">Emirate / City</label><select id="flt-city" class="w-full bg-slate-50 border border-slate-200 rounded-xl p-2"><option value="">All Emirates</option>${EMIRATES.map(e => `<option ${activeFilters.city === e ? 'selected' : ''}>${e}</option>`).join('')}</select></div>
+                <div><label class="font-bold text-slate-700 block mb-1">Regional Spec</label><select id="flt-spec" class="w-full bg-slate-50 border border-slate-200 rounded-xl p-2"><option value="">Any</option>${['GCC', 'American', 'European', 'Japanese', 'Canadian', 'Others'].map(s => `<option ${activeFilters.spec === s ? 'selected' : ''}>${s}</option>`).join('')}</select></div>
+            </div>
+            <div class="grid grid-cols-2 gap-2.5">
+                <div><label class="font-bold text-slate-700 block mb-1">Min Price (AED)</label><input id="flt-min-price" type="number" value="${activeFilters.minPrice}" class="w-full bg-slate-50 border border-slate-200 rounded-xl p-2"></div>
+                <div><label class="font-bold text-slate-700 block mb-1">Max Price (AED)</label><input id="flt-max-price" type="number" value="${activeFilters.maxPrice}" class="w-full bg-slate-50 border border-slate-200 rounded-xl p-2"></div>
+            </div>
+            <div class="grid grid-cols-2 gap-2.5">
+                <div><label class="font-bold text-slate-700 block mb-1">Min Year</label><input id="flt-min-year" type="number" value="${activeFilters.minYear}" placeholder="e.g. 2020" class="w-full bg-slate-50 border border-slate-200 rounded-xl p-2"></div>
+                <div><label class="font-bold text-slate-700 block mb-1">Max Kilometers</label><input id="flt-max-km" type="number" value="${activeFilters.maxKm}" placeholder="e.g. 80000" class="w-full bg-slate-50 border border-slate-200 rounded-xl p-2"></div>
+            </div>
+            <div class="grid grid-cols-2 gap-2.5">
+                <div><label class="font-bold text-slate-700 block mb-1">Seller Type</label><select id="flt-seller" class="w-full bg-slate-50 border border-slate-200 rounded-xl p-2"><option value="">Any</option>${['Owner', 'Dealer', 'Dealership', 'Certified Pre-Owned'].map(s => `<option ${activeFilters.sellerType === s ? 'selected' : ''}>${s}</option>`).join('')}</select></div>
+                <div><label class="font-bold text-slate-700 block mb-1">Body Type</label><select id="flt-body" class="w-full bg-slate-50 border border-slate-200 rounded-xl p-2"><option value="">Any</option>${['SUV', 'Coupe', 'Sedan', 'Crossover', 'Hard Top Convertible', 'Pickup Truck', 'Hatchback', 'Soft Top Convertible', 'Sports Car'].map(s => `<option ${activeFilters.bodyType === s ? 'selected' : ''}>${s}</option>`).join('')}</select></div>
+            </div>
+            <label class="flex items-center gap-2 p-2.5 bg-emeraldUae-50 rounded-xl border border-emeraldUae-200 font-bold text-emeraldUae-800">
+                <input id="flt-inspected" type="checkbox" ${activeFilters.inspectedOnly ? 'checked' : ''} class="accent-emeraldUae-600 w-4 h-4"> Inspected Cars Only
+            </label>`;
+        openModal('filters-drawer');
+    }
+
+    function renderDetailSlide() {
+        const imgEl = $('detail-gallery-img');
+        const counterEl = $('detail-gallery-counter');
+        if (!currentDetailItem || !imgEl) return;
+        const imgs = currentDetailItem.images;
+        if (detailSlideIndex < 0) detailSlideIndex = imgs.length - 1;
+        if (detailSlideIndex >= imgs.length) detailSlideIndex = 0;
+        imgEl.src = imgs[detailSlideIndex];
+        counterEl.textContent = `${detailSlideIndex + 1} / ${imgs.length}`;
+        document.querySelectorAll('.detail-dot').forEach((d, idx) => {
+            d.className = `detail-dot h-1.5 rounded-full transition-all ${idx === detailSlideIndex ? 'w-5 bg-white' : 'w-1.5 bg-white/50'}`;
+        });
+    }
+
+    function openListingDetail(item) {
+        currentDetailItem = item;
+        detailSlideIndex = 0;
+        const activeView = Array.from(document.querySelectorAll('.view-section')).find(v => !v.classList.contains('hidden'));
+        prevViewBeforeDetail = activeView ? activeView.id.replace('view-', '') : 'home';
+        const isFav = favorites.includes(item.id);
+        const suffix = item.category === 'Rental Cars' ? (item.rentalPlan === 'Daily' ? '/day' : item.rentalPlan === 'Weekly' ? '/wk' : '/mo') : '';
+        const cleanPhone = String(item.phone || '971501234567').replace(/\D/g, '');
+        $('detail-call-link').href = `tel:+${cleanPhone}`;
+        $('detail-wa-link').href = `https://wa.me/${cleanPhone}?text=${encodeURIComponent('Hi, I am interested in ' + item.title + ' on CARVEX')}`;
+
+        $('full-detail-content').innerHTML = `
+            <div id="detail-gallery-wrap" class="relative w-full h-72 bg-slate-900 overflow-hidden select-none">
+                <img id="detail-gallery-img" src="${item.images[0]}" alt="${esc(item.title)}" class="w-full h-full object-cover">
+                <div class="absolute top-3 left-3 right-3 flex items-center justify-between z-10">
+                    <button type="button" id="btn-detail-back" class="w-9 h-9 rounded-full bg-white/90 text-slate-800 flex items-center justify-center shadow"><i class="fa-solid fa-arrow-left text-sm"></i></button>
+                    <div class="flex items-center gap-2">
+                        <button type="button" id="btn-detail-share" class="w-9 h-9 rounded-full bg-white/90 text-slate-800 flex items-center justify-center shadow"><i class="fa-solid fa-share-nodes text-sm"></i></button>
+                        <button type="button" data-fav-id="${item.id}" class="fav-toggle-btn w-9 h-9 rounded-full bg-white/90 flex items-center justify-center shadow"><i class="${isFav ? 'fa-solid text-redUae-600' : 'fa-regular text-slate-700'} fa-heart text-sm"></i></button>
+                    </div>
+                </div>
+                <button type="button" id="btn-gallery-prev" class="absolute left-2.5 top-1/2 -translate-y-1/2 w-8 h-8 rounded-full bg-black/45 text-white flex items-center justify-center"><i class="fa-solid fa-chevron-left text-xs"></i></button>
+                <button type="button" id="btn-gallery-next" class="absolute right-2.5 top-1/2 -translate-y-1/2 w-8 h-8 rounded-full bg-black/45 text-white flex items-center justify-center"><i class="fa-solid fa-chevron-right text-xs"></i></button>
+                <span id="detail-gallery-counter" class="absolute bottom-3 right-3 bg-black/65 text-white text-[10px] font-bold px-2.5 py-1 rounded-full">1 / ${item.images.length}</span>
+                <div class="absolute bottom-3 left-1/2 -translate-x-1/2 flex items-center gap-1.5">
+                    ${item.images.map((_, i) => `<span class="detail-dot h-1.5 rounded-full ${i === 0 ? 'w-5 bg-white' : 'w-1.5 bg-white/50'}"></span>`).join('')}
+                </div>
+            </div>
+            <div class="bg-white p-4 border-b border-slate-200">
+                <p class="text-2xl font-extrabold text-slate-900">AED ${item.price.toLocaleString()}<span class="text-xs font-semibold text-slate-400">${suffix}</span></p>
+                <h1 class="text-base font-extrabold text-slate-900 mt-1">${esc(item.title)}</h1>
+                <div class="grid grid-cols-3 gap-2 mt-3.5 pt-3.5 border-t border-slate-100 text-center">
+                    <div class="bg-slate-50 rounded-xl p-2"><p class="text-[10px] text-slate-400">Year</p><p class="text-xs font-bold text-slate-800">${item.year}</p></div>
+                    <div class="bg-slate-50 rounded-xl p-2"><p class="text-[10px] text-slate-400">Kilometers</p><p class="text-xs font-bold text-slate-800">${item.km ? item.km.toLocaleString() + ' km' : 'New'}</p></div>
+                    <div class="bg-slate-50 rounded-xl p-2"><p class="text-[10px] text-slate-400">Regional Spec</p><p class="text-xs font-bold text-slate-800">${esc(item.spec)}</p></div>
+                </div>
+            </div>
+            <div class="p-3.5 space-y-3">
+                <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm">
+                    <h2 class="text-sm font-extrabold text-slate-900 mb-3">Car Overview</h2>
+                    <div class="grid grid-cols-2 gap-y-2.5 gap-x-4 text-xs">
+                        <div><span class="text-slate-400 block">Body Type</span><span class="font-bold text-slate-800">${esc(item.bodyType || 'N/A')}</span></div>
+                        <div><span class="text-slate-400 block">Seller Type</span><span class="font-bold text-slate-800">${esc(item.sellerType || 'Owner')}</span></div>
+                        <div><span class="text-slate-400 block">Transmission</span><span class="font-bold text-slate-800">Automatic</span></div>
+                        <div><span class="text-slate-400 block">Fuel Type</span><span class="font-bold text-slate-800">Petrol</span></div>
+                        <div><span class="text-slate-400 block">Doors</span><span class="font-bold text-slate-800">4 Doors</span></div>
+                        <div><span class="text-slate-400 block">Warranty</span><span class="font-bold text-slate-800">${item.year >= 2023 ? 'Yes (Agency)' : 'No'}</span></div>
+                    </div>
+                </div>
+                <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm">
+                    <h2 class="text-sm font-extrabold text-slate-900 mb-1.5">Description</h2>
+                    <p class="text-xs text-slate-600 leading-relaxed">Well-maintained ${esc(item.title)} located in ${esc(item.city)}, UAE. ${esc(item.spec)} spec, spotless condition, ready for immediate transfer and test drive on CARVEX.</p>
+                </div>
+                <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm">
+                    <h2 class="text-sm font-extrabold text-slate-900 mb-2">Features &amp; Comfort</h2>
+                    <div class="flex flex-wrap gap-1.5">
+                        ${['ABS Brakes', '360° Camera', 'Blind Spot Monitor', 'Apple CarPlay', 'Sunroof', 'Leather Seats', 'Keyless Entry', 'Cruise Control'].map(f => `<span class="bg-emeraldUae-50 text-emeraldUae-700 text-[11px] font-semibold px-2.5 py-1 rounded-lg">${f}</span>`).join('')}
+                    </div>
+                </div>
+                <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm flex items-center gap-3">
+                    <div class="w-11 h-11 rounded-full bg-slate-900 text-emeraldUae-500 flex items-center justify-center font-bold shrink-0">${esc(item.seller.slice(0, 2).toUpperCase())}</div>
+                    <div class="min-w-0">
+                        <p class="text-[10px] font-semibold text-slate-400 uppercase">Posted By</p>
+                        <p class="text-sm font-bold text-slate-900 truncate flex items-center gap-1.5">${esc(item.seller)} <i class="fa-solid fa-circle-check text-blue-500 text-xs"></i></p>
+                    </div>
+                </div>
+                <button type="button" id="btn-report-ad" class="w-full bg-white border border-redUae-200 text-redUae-600 font-bold text-xs py-3 rounded-2xl flex items-center justify-center gap-2 hover:bg-redUae-50"><i class="fa-regular fa-flag"></i> Report This Ad</button>
+            </div>`;
+
+        $('az-sidebar').classList.add('hidden');
+        $('main-bottom-nav').classList.add('hidden');
+        document.querySelectorAll('.view-section').forEach(el => el.classList.add('hidden'));
+        $('view-detail').classList.remove('hidden');
+        $('detail-sticky-bar').classList.remove('hidden');
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+
+        const gw = $('detail-gallery-wrap');
+        if (gw) {
+            gw.addEventListener('touchstart', ev => { detailTouchStartX = ev.changedTouches[0].screenX; }, { passive: true });
+            gw.addEventListener('touchend', ev => {
+                const dx = ev.changedTouches[0].screenX - detailTouchStartX;
+                if (dx < -40) { detailSlideIndex++; renderDetailSlide(); }
+                else if (dx > 40) { detailSlideIndex--; renderDetailSlide(); }
+            }, { passive: true });
+        }
+    }
+
+    function renderFavorites() {
+        const favItems = listings.filter(l => favorites.includes(l.id));
+        $('favorites-list').innerHTML = favItems.length
+            ? favItems.map(cardHTML).join('')
+            : `<div class="bg-white rounded-2xl p-8 text-center border border-slate-200"><i class="fa-regular fa-heart text-2xl text-slate-300 mb-2"></i><p class="text-sm font-bold text-slate-700">No favorites yet</p><p class="text-xs text-slate-400 mt-1">Tap the heart icon on any vehicle to save it here.</p></div>`;
+    }
+
+    function renderChatThreads() {
+        const threads = [
+            { name: 'Al Futtaim Auto', item: '2024 Toyota Land Cruiser GXR', msg: 'Available for viewing today!', time: '10:15 AM' },
+            { name: 'VIP Rent A Car', item: 'Lamborghini Huracan Evo Spyder', msg: 'Weekend discount available.', time: 'Yesterday' }
+        ];
+        $('chat-threads-list').innerHTML = threads.map(t => `
+            <button type="button" data-open-chat="${esc(t.name)}" data-chat-item="${esc(t.item)}" class="w-full bg-white rounded-2xl p-3.5 border border-slate-200 shadow-sm flex items-center gap-3 text-left">
+                <div class="w-11 h-11 rounded-full bg-slate-900 text-emeraldUae-500 flex items-center justify-center font-bold shrink-0">${esc(t.name.slice(0, 2).toUpperCase())}</div>
+                <div class="flex-1 min-w-0">
+                    <div class="flex items-center justify-between"><p class="text-xs font-extrabold text-slate-900 truncate">${esc(t.name)}</p><span class="text-[10px] text-slate-400">${t.time}</span></div>
+                    <p class="text-[10px] font-semibold text-emeraldUae-700 truncate">${esc(t.item)}</p>
+                    <p class="text-xs text-slate-500 truncate mt-0.5">${esc(t.msg)}</p>
+                </div>
+            </button>`).join('');
+    }
+
+    function initPostForm() {
+        $('post-category').innerHTML = CATEGORIES.map(c => `<option>${esc(c.name)}</option>`).join('');
+        $('post-make').innerHTML = Object.keys(BRAND_MODELS).sort().map(b => `<option>${esc(b)}</option>`).join('');
+        const years = [];
+        for (let y = 2026; y >= 1990; y--) years.push(`<option>${y}</option>`);
+        $('post-year').innerHTML = years.join('');
+        syncPostModels();
+        renderPostImageGrid();
+    }
+
+    function syncPostModels() {
+        const b = $('post-make').value;
+        $('post-model').innerHTML = (BRAND_MODELS[b] || ['Other']).map(m => `<option>${esc(m)}</option>`).join('');
+    }
+
+    function syncPostSubcats() {
+        const tree = SUB_CAT_TREE[$('post-category').value];
+        if (!tree) { $('post-subcat-wrap').classList.add('hidden'); return; }
+        $('post-subcat-wrap').classList.remove('hidden');
+        $('post-subcat').innerHTML = Object.keys(tree).map(k => `<option>${esc(k)}</option>`).join('');
+        syncPostSubSubcats();
+    }
+
+    function syncPostSubSubcats() {
+        const arr = (SUB_CAT_TREE[$('post-category').value] && SUB_CAT_TREE[$('post-category').value][$('post-subcat').value]) || [];
+        if (!arr.length) { $('post-subsubcat-wrap').classList.add('hidden'); return; }
+        $('post-subsubcat-wrap').classList.remove('hidden');
+        $('post-subsubcat').innerHTML = arr.map(s => `<option>${esc(s)}</option>`).join('');
+    }
+
+    function renderPostImageGrid() {
+        $('post-image-grid').innerHTML = adImages.map((src, i) => `
+            <button type="button" data-upload-slot="${i}" class="relative aspect-square rounded-xl border-2 border-dashed ${src ? 'border-emeraldUae-500' : 'border-slate-300 bg-slate-50'} flex items-center justify-center overflow-hidden">
+                ${src ? `<img src="${src}" class="w-full h-full object-cover">` : `<i class="fa-solid fa-plus text-slate-400 text-sm"></i>`}
+                ${i === 0 ? '<span class="absolute bottom-0 inset-x-0 bg-slate-900/75 text-white text-[8px] font-bold text-center py-0.5">COVER</span>' : ''}
+            </button>`).join('');
+    }
+
+    // -------- VOICE-ENABLED CARVEX AI ASSISTANT (GEMINI + TTS) --------
+    function speakText(text) {
+        if (!aiTtsEnabled || !('speechSynthesis' in window)) return;
+        try {
+            window.speechSynthesis.cancel();
+            const utter = new SpeechSynthesisUtterance(text);
+            const hasArabic = /[\u0600-\u06FF]/.test(text);
+            const hasMalayalam = /[\u0D00-\u0D7F]/.test(text);
+            utter.lang = hasArabic ? 'ar-AE' : hasMalayalam ? 'ml-IN' : 'en-US';
+            utter.rate = 1.0;
+            window.speechSynthesis.speak(utter);
+        } catch {}
+    }
+
+    function appendAiBubble(text, isUser = false, isTemp = false) {
+        const box = $('ai-messages');
+        const div = document.createElement('div');
+        div.className = isUser
+            ? 'bg-emeraldUae-600 text-white px-3.5 py-2 rounded-2xl rounded-tr-none max-w-[85%] ml-auto leading-relaxed'
+            : `bg-slate-100 px-3.5 py-2.5 rounded-2xl rounded-tl-none max-w-[88%] leading-relaxed ${isTemp ? 'text-slate-500 italic' : 'text-slate-800'}`;
+        div.textContent = text;
+        box.appendChild(div);
+        box.scrollTop = box.scrollHeight;
+        return div;
+    }
+
+    async function sendAiPrompt(promptText, audioBase64 = null, audioMime = 'audio/webm') {
+        const q = (promptText || '').trim();
+        if (!q && !audioBase64) return;
+        appendAiBubble(audioBase64 ? '🎤 Voice message sent' : q, true);
+        $('ai-input').value = '';
+        const typingBubble = appendAiBubble('CARVEX AI is thinking...', false, true);
+
+        try {
+            const apiKey = "";
+            const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${apiKey}`;
+            const parts = audioBase64
+                ? [{ text: 'Listen to this user voice query and respond concisely as CARVEX AI in the same language (English, Arabic, or Malayalam).' }, { inlineData: { mimeType: audioMime, data: audioBase64 } }]
+                : [{ text: q }];
+            const payload = {
+                contents: [{ role: 'user', parts }],
+                systemInstruction: {
+                    parts: [{ text: 'You are CARVEX AI, the friendly voice-enabled automotive assistant for CARVEX (a UAE motors classifieds app). Reply concisely in the same language the user uses (English, Arabic, or Malayalam). Focus on UAE car prices in AED, GCC specs, Emirates market tips, rentals, and helping users buy or sell.' }]
+                }
+            };
+            const res = await fetch(apiUrl, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(payload)
+            });
+            const data = await res.json();
+            const reply = data?.candidates?.[0]?.content?.parts?.[0]?.text || 'Sorry, I could not generate a response right now.';
+            typingBubble.classList.remove('italic', 'text-slate-500');
+            typingBubble.classList.add('text-slate-800');
+            typingBubble.textContent = reply;
+            speakText(reply);
+        } catch {
+            typingBubble.classList.remove('italic', 'text-slate-500');
+            typingBubble.classList.add('text-redUae-600', 'bg-redUae-50');
+            typingBubble.textContent = 'Unable to reach CARVEX AI right now. Please check your connection and try again.';
+        }
+        $('ai-messages').scrollTop = $('ai-messages').scrollHeight;
+    }
+
+    function setMicUI(recording) {
+        isRecording = recording;
+        $('btn-ai-mic').classList.toggle('bg-redUae-600', recording);
+        $('btn-ai-mic').classList.toggle('text-white', recording);
+        $('btn-ai-mic').classList.toggle('recording-pulse', recording);
+        $('btn-ai-mic').classList.toggle('bg-slate-100', !recording);
+        $('btn-ai-mic').classList.toggle('text-slate-700', !recording);
+        $('ai-mic-icon').className = recording ? 'fa-solid fa-stop text-sm' : 'fa-solid fa-microphone text-sm';
+        $('ai-voice-status').classList.toggle('hidden', !recording);
+    }
+
+    async function toggleVoiceRecording() {
+        if (isRecording) {
+            if (mediaRecorder && mediaRecorder.state === 'recording') mediaRecorder.stop();
+            if (recognition) { try { recognition.stop(); } catch {} }
+            setMicUI(false);
+            return;
+        }
+
+        // Prefer Web Speech API for instant transcript when supported
+        const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
+        if (SpeechRec) {
+            try {
+                recognition = new SpeechRec();
+                recognition.lang = currentLang === 'ar' ? 'ar-AE' : 'en-US';
+                recognition.interimResults = false;
+                recognition.maxAlternatives = 1;
+                recognition.onresult = ev => {
+                    const transcript = ev.results?.[0]?.[0]?.transcript;
+                    if (transcript) sendAiPrompt(transcript);
+                };
+                recognition.onerror = () => {
+                    setMicUI(false);
+                    showToast('Microphone unavailable or permission denied');
+                };
+                recognition.onend = () => setMicUI(false);
+                recognition.start();
+                setMicUI(true);
+                return;
+            } catch {}
+        }
+
+        // Fallback: MediaRecorder sending audio directly to Gemini
+        if (navigator.mediaDevices && navigator.mediaDevices.getUserMedia) {
+            try {
+                const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+                recordedChunks = [];
+                mediaRecorder = new MediaRecorder(stream);
+                mediaRecorder.ondataavailable = e => { if (e.data.size > 0) recordedChunks.push(e.data); };
+                mediaRecorder.onstop = () => {
+                    stream.getTracks().forEach(t => t.stop());
+                    const blob = new Blob(recordedChunks, { type: mediaRecorder.mimeType || 'audio/webm' });
+                    const reader = new FileReader();
+                    reader.onloadend = () => {
+                        const base64 = String(reader.result || '').split(',')[1];
+                        if (base64) sendAiPrompt('', base64, blob.type || 'audio/webm');
+                    };
+                    reader.readAsDataURL(blob);
+                };
+                mediaRecorder.start();
+                setMicUI(true);
+            } catch {
+                showToast('Microphone permission denied');
+            }
+        } else {
+            showToast('Voice recording is not supported on this browser');
+        }
+    }
+
+    // Event Bindings
+    let splashTimer = null;
+    function hideSplash() {
+        clearTimeout(splashTimer);
+        $('carvex-splash')?.classList.add('splash-hidden');
+    }
+    function playSplash() {
+        const sp = $('carvex-splash');
+        if (!sp) return;
+        sp.classList.remove('splash-hidden');
+        // Force CSS animation replay
+        sp.querySelectorAll('.splash-emblem-anim, .splash-arc-anim, .splash-wordmark-anim, .splash-shimmer, .splash-sub-anim, .splash-tagline-anim').forEach(el => {
+            el.style.animation = 'none';
+            void el.offsetWidth;
+            el.style.animation = '';
+        });
+        clearTimeout(splashTimer);
+        splashTimer = setTimeout(hideSplash, 2850);
+    }
+    $('btn-skip-splash')?.addEventListener('click', hideSplash);
+    $('btn-replay-splash')?.addEventListener('click', playSplash);
+    $('btn-menu-replay-intro')?.addEventListener('click', playSplash);
+
+    $('btn-global-search').addEventListener('click', runGlobalSearch);
+    $('global-search-input').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); runGlobalSearch(); } });
+    $('btn-open-ai').addEventListener('click', () => openModal('ai-modal'));
+    $('ai-form').addEventListener('submit', e => { e.preventDefault(); sendAiPrompt($('ai-input').value); });
+    $('btn-ai-mic').addEventListener('click', toggleVoiceRecording);
+    $('btn-ai-tts-toggle').addEventListener('click', () => {
+        aiTtsEnabled = !aiTtsEnabled;
+        $('ai-tts-icon').className = aiTtsEnabled ? 'fa-solid fa-volume-high text-xs' : 'fa-solid fa-volume-xmark text-xs';
+        $('btn-ai-tts-toggle').classList.toggle('text-slate-400', !aiTtsEnabled);
+        if (!aiTtsEnabled && 'speechSynthesis' in window) window.speechSynthesis.cancel();
+        showToast(aiTtsEnabled ? 'Voice replies ON' : 'Voice replies OFF');
+    });
+
+    $('cat-search-input').addEventListener('input', renderCategoryView);
+    $('btn-open-notifications').addEventListener('click', () => { $('notif-badge').classList.add('hidden'); openModal('notif-modal'); });
+    $('btn-home-view-all').addEventListener('click', () => {
+        currentCat = 'Used Cars'; catStep = 'list'; selectedBrand = null; selectedModel = null; selectedSubCat = null; selectedSubSubCat = null;
+        $('cat-search-input').value = '';
+        switchTab('category'); renderCategoryView();
+    });
+    $('btn-cat-back').addEventListener('click', () => {
+        if (currentCat === 'Used Cars' && catStep === 'list' && selectedModel) { selectedModel = null; catStep = 'models'; renderCategoryView(); return; }
+        if (currentCat === 'Used Cars' && catStep === 'models') { selectedBrand = null; catStep = 'brands'; renderCategoryView(); return; }
+        switchTab('home');
+    });
+
+    // Login / Logout Flow
+    $('btn-menu-login-cta').addEventListener('click', () => openModal('login-modal'));
+    $('login-form').addEventListener('submit', e => {
+        e.preventDefault();
+        const idVal = $('login-identifier').value.trim();
+        if (idVal.includes('@')) userData.email = idVal;
+        else userData.phone = idVal.replace(/^\+?971\s*/, '');
+        userData.password = $('login-password').value;
+        saveUserData();
+        setLoggedInState(true);
+        closeModal('login-modal');
+        e.target.reset();
+        showToast('Logged in to CARVEX!');
+    });
+    $('btn-demo-login').addEventListener('click', () => {
+        if (!userData.firstName && !userData.lastName) {
+            userData.firstName = 'CARVEX';
+            userData.lastName = 'Member';
+            saveUserData();
+        }
+        setLoggedInState(true);
+        closeModal('login-modal');
+        showToast('Logged in as demo user');
+    });
+    $('btn-menu-logout').addEventListener('click', () => {
+        setLoggedInState(false);
+        showToast('Logged out successfully');
+    });
+
+    // Language switcher (strictly EN / AR)
+    $('menu-lang-select').addEventListener('change', e => {
+        applyLanguage(e.target.value);
+        showToast(e.target.value === 'ar' ? 'تم التغيير إلى العربية' : 'Switched to English');
+    });
+
+    $('menu-city-select').addEventListener('change', e => {
+        userData.emirate = e.target.value;
+        saveUserData();
+        syncUserUI();
+        showToast(userData.emirate ? `City set to ${userData.emirate}` : 'City cleared');
+    });
+
+    $('post-category').addEventListener('change', syncPostSubcats);
+    $('post-subcat').addEventListener('change', syncPostSubSubcats);
+    $('post-make').addEventListener('change', syncPostModels);
+    $('post-step1-form').addEventListener('submit', e => {
+        e.preventDefault();
+        $('post-step1-form').classList.add('hidden');
+        $('post-step2-wrap').classList.remove('hidden');
+        $('post-step-label').textContent = 'Step 2 of 2 — Photos & Plan';
+        $('post-bar-2').classList.replace('bg-slate-200', 'bg-emeraldUae-600');
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+    });
+    $('btn-post-back-step1').addEventListener('click', () => {
+        $('post-step2-wrap').classList.add('hidden');
+        $('post-step1-form').classList.remove('hidden');
+        $('post-step-label').textContent = 'Step 1 of 2 — Listing Details';
+        $('post-bar-2').classList.replace('bg-emeraldUae-600', 'bg-slate-200');
+    });
+    $('post-photo-input').addEventListener('change', e => {
+        const file = e.target.files[0];
+        if (!file) return;
+        const r = new FileReader();
+        r.onload = () => { adImages[activeUploadSlot] = r.result; renderPostImageGrid(); };
+        r.readAsDataURL(file);
+    });
+    $('btn-submit-ad').addEventListener('click', () => {
+        const brand = $('post-make').value;
+        const model = $('post-model').value;
+        const year = Number($('post-year').value);
+        const imgs = adImages.filter(Boolean);
+        const fullName = `${userData.firstName} ${userData.lastName}`.trim();
+        const newAd = {
+            id: Date.now(),
+            category: $('post-category').value,
+            brand, model,
+            title: `${year} ${brand} ${model}${$('post-trim').value ? ' ' + $('post-trim').value.trim() : ''}`,
+            price: Number($('post-price').value) || 0,
+            year,
+            km: Number($('post-km').value) || 0,
+            spec: $('post-spec').value,
+            sellerType: 'Owner',
+            city: $('post-emirate').value,
+            bodyType: $('post-body').value,
+            inspected: false,
+            seller: fullName || 'Private Seller',
+            phone: '971' + ($('post-phone').value.replace(/\D/g, '') || '501234567'),
+            img: imgs[0] || makeImgs(brand + ' ' + model, '059669')[0],
+            images: imgs.length ? imgs : makeImgs(brand + ' ' + model, '059669')
+        };
+        listings.unshift(newAd);
+        myAdIds.push(newAd.id);
+        adImages = new Array(8).fill(null);
+        renderPostImageGrid();
+        $('post-step2-wrap').classList.add('hidden');
+        $('post-step1-form').classList.remove('hidden');
+        $('post-step1-form').reset();
+        $('post-bar-2').classList.replace('bg-emeraldUae-600', 'bg-slate-200');
+        renderHome();
+        showToast('Your CARVEX ad is now live!');
+        switchTab('home');
+    });
+
+    $('menu-avatar-input').addEventListener('change', e => {
+        const file = e.target.files[0];
+        if (!file) return;
+        const r = new FileReader();
+        r.onload = () => { userData.avatarBase64 = r.result; saveUserData(); syncUserUI(); showToast('Profile photo saved!'); };
+        r.readAsDataURL(file);
+        e.target.value = '';
+    });
+    $('btn-remove-avatar').addEventListener('click', () => {
+        userData.avatarBase64 = ''; saveUserData(); syncUserUI(); showToast('Profile photo removed');
+    });
+
+    $('chat-modal-form').addEventListener('submit', e => {
+        e.preventDefault();
+        const val = $('chat-modal-input').value.trim();
+        if (!val) return;
+        const div = document.createElement('div');
+        div.className = 'bg-emeraldUae-600 text-white px-3 py-2 rounded-2xl rounded-tr-none max-w-[80%] ml-auto';
+        div.textContent = val;
+        $('chat-modal-messages').appendChild(div);
+        $('chat-modal-input').value = '';
+        $('chat-modal-messages').scrollTop = $('chat-modal-messages').scrollHeight;
+    });
+
+    $('btn-drawer-apply').addEventListener('click', () => {
+        activeFilters.city = $('flt-city').value;
+        activeFilters.spec = $('flt-spec').value;
+        activeFilters.minPrice = $('flt-min-price').value;
+        activeFilters.maxPrice = $('flt-max-price').value;
+        activeFilters.minYear = $('flt-min-year').value;
+        activeFilters.maxKm = $('flt-max-km').value;
+        activeFilters.sellerType = $('flt-seller').value;
+        activeFilters.bodyType = $('flt-body').value;
+        activeFilters.inspectedOnly = $('flt-inspected').checked;
+        closeModal('filters-drawer');
+        renderCategoryView();
+    });
+    $('btn-drawer-reset').addEventListener('click', () => {
+        activeFilters = { city: '', minPrice: '', maxPrice: '', minYear: '', maxKm: '', spec: '', sellerType: '', bodyType: '', inspectedOnly: false };
+        closeModal('filters-drawer');
+        renderCategoryView();
+    });
+
+    $('sec-biometric-toggle').addEventListener('change', e => {
+        userData.biometric = e.target.checked; saveUserData();
+        showToast(e.target.checked ? 'Biometric login enabled' : 'Biometric login disabled');
+    });
+    $('change-pw-form').addEventListener('submit', e => {
+        e.preventDefault();
+        if ($('pw-new').value !== $('pw-confirm').value) { showToast('Passwords do not match'); return; }
+        userData.password = $('pw-new').value; saveUserData(); syncUserUI();
+        closeModal('password-modal'); e.target.reset(); showToast('Password saved!');
+    });
+
+    // Global Event Delegation
+    document.body.addEventListener('click', e => {
+        const nav = e.target.closest('.nav-btn'); if (nav) { switchTab(nav.dataset.tab); return; }
+        const jump = e.target.closest('[data-tab-jump]'); if (jump) { switchTab(jump.dataset.tabJump); return; }
+        const closeM = e.target.closest('[data-close-modal]'); if (closeM) { closeModal(closeM.dataset.closeModal); return; }
+
+        if (e.target.closest('[data-avatar-action]')) { $('menu-avatar-input').click(); return; }
+        const aiChip = e.target.closest('.ai-chip');
+        if (aiChip) { sendAiPrompt(aiChip.dataset.aiPrompt); return; }
+
+        const favBtn = e.target.closest('.fav-toggle-btn');
+        if (favBtn) {
+            e.stopPropagation();
+            const id = Number(favBtn.dataset.favId);
+            const idx = favorites.indexOf(id);
+            if (idx >= 0) favorites.splice(idx, 1); else favorites.push(id);
+            const icon = favBtn.querySelector('i');
+            if (icon) { icon.className = `${idx >= 0 ? 'fa-regular text-slate-600' : 'fa-solid text-redUae-600'} fa-heart ${icon.classList.contains('text-sm') ? 'text-sm' : 'text-xs'}`; }
+            showToast(idx >= 0 ? 'Removed from favorites' : 'Added to favorites');
+            return;
+        }
+
+        const catBtn = e.target.closest('.cat-tile-btn');
+        if (catBtn) {
+            currentCat = catBtn.dataset.openCat;
+            selectedBrand = null; selectedModel = null; selectedSubCat = null; selectedSubSubCat = null;
+            $('cat-search-input').value = '';
+            catStep = currentCat === 'Used Cars' ? 'brands' : 'list';
+            switchTab('category'); renderCategoryView();
+            return;
+        }
+
+        const pb = e.target.closest('[data-pick-brand]');
+        if (pb) { selectedBrand = pb.dataset.pickBrand; catStep = 'models'; $('cat-search-input').value = ''; renderCategoryView(); return; }
+        if (e.target.closest('#btn-view-all-brand')) { selectedModel = null; catStep = 'list'; renderCategoryView(); return; }
+        const pm = e.target.closest('[data-pick-model]');
+        if (pm) { selectedModel = pm.dataset.pickModel; catStep = 'list'; renderCategoryView(); return; }
+        const az = e.target.closest('[data-az-jump]');
+        if (az) { document.getElementById('az-sec-' + az.dataset.azJump)?.scrollIntoView({ behavior: 'smooth', block: 'start' }); return; }
+
+        const eb = e.target.closest('[data-export-brand]');
+        if (eb) { selectedBrand = eb.dataset.exportBrand || null; renderCategoryView(); return; }
+        const rp = e.target.closest('[data-rental-plan]');
+        if (rp) { rentalPlan = rp.dataset.rentalPlan; renderCategoryView(); return; }
+        const rb = e.target.closest('[data-rental-body]');
+        if (rb) { rentalBody = rb.dataset.rentalBody; renderCategoryView(); return; }
+        const sc = e.target.closest('[data-pick-subcat]');
+        if (sc) { selectedSubCat = sc.dataset.pickSubcat || null; selectedSubSubCat = null; renderCategoryView(); return; }
+        const ssc = e.target.closest('[data-pick-subsubcat]');
+        if (ssc) { selectedSubSubCat = selectedSubSubCat === ssc.dataset.pickSubsubcat ? null : ssc.dataset.pickSubsubcat; renderCategoryView(); return; }
+
+        if (e.target.closest('#btn-open-all-filters')) { openFiltersDrawer(); return; }
+        if (e.target.closest('[data-quick-toggle="inspected"]')) { activeFilters.inspectedOnly = !activeFilters.inspectedOnly; renderCategoryView(); return; }
+        if (e.target.closest('[data-quick-spec="GCC"]')) { activeFilters.spec = activeFilters.spec === 'GCC' ? '' : 'GCC'; renderCategoryView(); return; }
+        if (e.target.closest('#btn-quick-reset')) {
+            activeFilters = { city: '', minPrice: '', maxPrice: '', minYear: '', maxKm: '', spec: '', sellerType: '', bodyType: '', inspectedOnly: false };
+            renderCategoryView(); return;
+        }
+
+        const ins = e.target.closest('.insured-toggle-btn');
+        if (ins) {
+            adInsured = ins.dataset.insured;
+            document.querySelectorAll('.insured-toggle-btn').forEach(b => {
+                const act = b.dataset.insured === adInsured;
+                b.className = `insured-toggle-btn py-2.5 rounded-xl text-xs font-bold border ${act ? 'border-emeraldUae-600 bg-emeraldUae-50 text-emeraldUae-700' : 'border-slate-200 bg-slate-50 text-slate-600'}`;
+            });
+            return;
+        }
+        const up = e.target.closest('[data-upload-slot]');
+        if (up) { activeUploadSlot = Number(up.dataset.uploadSlot); $('post-photo-input').click(); return; }
+
+        const card = e.target.closest('.listing-card');
+        if (card) { const item = listings.find(l => l.id === Number(card.dataset.openDetail)); if (item) openListingDetail(item); return; }
+
+        if (e.target.closest('#btn-detail-back')) { switchTab(prevViewBeforeDetail || 'home'); return; }
+        if (e.target.closest('#btn-detail-share')) { showToast('CARVEX link copied!'); return; }
+        if (e.target.closest('#btn-gallery-prev')) { detailSlideIndex--; renderDetailSlide(); return; }
+        if (e.target.closest('#btn-gallery-next')) { detailSlideIndex++; renderDetailSlide(); return; }
+        if (e.target.closest('#btn-report-ad')) { openModal('report-modal'); return; }
+        const rr = e.target.closest('.report-reason-btn');
+        if (rr) { closeModal('report-modal'); showToast('Reported: ' + rr.dataset.reportReason); return; }
+        if (e.target.closest('#detail-chat-trigger') && currentDetailItem) {
+            $('chat-modal-name').textContent = currentDetailItem.seller;
+            $('chat-modal-item').textContent = currentDetailItem.title;
+            openModal('chat-modal'); return;
+        }
+        const oc = e.target.closest('[data-open-chat]');
+        if (oc) { $('chat-modal-name').textContent = oc.dataset.openChat; $('chat-modal-item').textContent = oc.dataset.chatItem; openModal('chat-modal'); return; }
+
+        const subp = e.target.closest('[data-open-subpage]');
+        if (subp) {
+            document.querySelectorAll('.view-section').forEach(el => el.classList.add('hidden'));
+            $('view-' + subp.dataset.openSubpage).classList.remove('hidden');
+            syncUserUI();
+            window.scrollTo({ top: 0, behavior: 'smooth' }); return;
+        }
+        if (e.target.closest('[data-back-to-menu]')) { switchTab('menu'); return; }
+        const ptab = e.target.closest('.profile-tab-btn');
+        if (ptab) {
+            const t = ptab.dataset.profileTab;
+            document.querySelectorAll('.profile-tab-btn').forEach(b => {
+                b.className = `profile-tab-btn py-2.5 rounded-xl text-xs font-bold ${b.dataset.profileTab === t ? 'bg-white text-slate-900 shadow-sm' : 'text-slate-500'}`;
+            });
+            $('profile-pane-my-profile').classList.toggle('hidden', t !== 'my-profile');
+            $('profile-pane-my-address').classList.toggle('hidden', t !== 'my-address');
+            return;
+        }
+        if (e.target.closest('#btn-save-profile')) {
+            userData.firstName = $('prof-first-name').value.trim();
+            userData.lastName = $('prof-last-name').value.trim();
+            userData.dob = $('prof-dob').value;
+            userData.nationality = $('prof-nationality').value.trim();
+            userData.gender = $('prof-gender').value;
+            saveUserData(); syncUserUI(); showToast('Profile saved!'); return;
+        }
+        if (e.target.closest('#btn-save-address')) {
+            userData.emirate = $('addr-emirate').value;
+            userData.street = $('addr-street').value.trim();
+            saveUserData(); syncUserUI(); showToast('Address saved!'); return;
+        }
+        if (e.target.closest('#btn-save-security')) {
+            userData.email = $('sec-email-input').value.trim();
+            userData.password = $('sec-password-input').value;
+            saveUserData(); syncUserUI(); showToast('Security settings saved!'); return;
+        }
+        if (e.target.closest('#btn-delete-account')) { openModal('delete-account-modal'); return; }
+        if (e.target.closest('#btn-confirm-delete-account')) {
+            userData = blankUserData(); saveUserData(); setLoggedInState(false);
+            closeModal('delete-account-modal'); switchTab('home'); showToast('Account cleared'); return;
+        }
+        const soc = e.target.closest('.social-link-btn');
+        if (soc) {
+            const name = soc.dataset.social;
+            userData.social[name] = !userData.social[name];
+            saveUserData(); syncUserUI(); showToast(`${name} ${userData.social[name] ? 'connected!' : 'unlinked'}`); return;
+        }
+        if (e.target.closest('#btn-link-phone')) {
+            userData.phone = $('acc-phone-input').value.trim();
+            saveUserData(); syncUserUI(); showToast(userData.phone ? 'Phone number verified & linked!' : 'Enter a valid phone number'); return;
+        }
+        if (e.target.closest('#btn-open-pw-modal')) { openModal('password-modal'); return; }
+        if (e.target.closest('#btn-change-wa')) {
+            document.querySelectorAll('.view-section').forEach(el => el.classList.add('hidden'));
+            $('view-account-settings').classList.remove('hidden');
+            showToast('Link your phone number for WhatsApp OTP'); return;
+        }
+        const tm = e.target.closest('[data-toast-msg]'); if (tm) { showToast(tm.dataset.toastMsg); return; }
+        const qm = e.target.closest('.menu-quick-btn');
+        if (qm) { showToast(`Opening ${qm.dataset.quickMenu.replace('-', ' ')}`); return; }
+
+        if (e.target.classList.contains('modal-backdrop')) e.target.classList.add('hidden');
+    });
+
+    // Boot
+    renderHome();
+    initPostForm();
+    applyLanguage(currentLang);
+    syncUserUI();
+    playSplash();
+});
+</script>
+</body>
+</html>
