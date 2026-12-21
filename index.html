@@ -2040,7 +2040,33 @@ document.addEventListener('DOMContentLoaded', () => {
         switchTab('home');
     });
 
-    // Login / Logout Flow
+    // Login / Logout Flow — keep a completed ad draft until the customer signs in.
+    let pendingAdDraft = null;
+    function publishPendingAd() {
+        if (!pendingAdDraft || !isLoggedIn) return;
+        const draft = pendingAdDraft;
+        const fullName = `${userData.firstName || ''} ${userData.lastName || ''}`.trim();
+        const newAd = {
+            ...draft,
+            id: Date.now(),
+            seller: fullName || 'Private Seller',
+            phone: draft.phone || ('971' + (String(userData.phone || '').replace(/\D/g, '') || '501234567'))
+        };
+        listings.unshift(newAd);
+        myAdIds.push(newAd.id);
+        pendingAdDraft = null;
+        adImages = new Array(8).fill(null);
+        renderPostImageGrid();
+        $('post-step2-wrap').classList.add('hidden');
+        $('post-step1-form').classList.remove('hidden');
+        $('post-step1-form').reset();
+        $('post-bar-2').classList.replace('bg-emeraldUae-600', 'bg-slate-200');
+        $('post-step-label').textContent = 'Step 1 of 2 — Listing Details';
+        renderHome();
+        switchTab('home');
+        showToast('Your CARVEX ad is now live!');
+    }
+
     $('btn-menu-login-cta').addEventListener('click', () => openModal('login-modal'));
     $('login-form').addEventListener('submit', e => {
         e.preventDefault();
@@ -2052,7 +2078,8 @@ document.addEventListener('DOMContentLoaded', () => {
         setLoggedInState(true);
         closeModal('login-modal');
         e.target.reset();
-        showToast('Logged in to CARVEX!');
+        if (pendingAdDraft) publishPendingAd();
+        else showToast('Logged in to CARVEX!');
     });
     $('btn-demo-login').addEventListener('click', () => {
         if (!userData.firstName && !userData.lastName) {
@@ -2062,7 +2089,8 @@ document.addEventListener('DOMContentLoaded', () => {
         }
         setLoggedInState(true);
         closeModal('login-modal');
-        showToast('Logged in as demo user');
+        if (pendingAdDraft) publishPendingAd();
+        else showToast('Logged in as demo user');
     });
     $('btn-menu-logout').addEventListener('click', () => {
         setLoggedInState(false);
@@ -2111,9 +2139,8 @@ document.addEventListener('DOMContentLoaded', () => {
         const model = $('post-model').value;
         const year = Number($('post-year').value);
         const imgs = adImages.filter(Boolean);
-        const fullName = `${userData.firstName} ${userData.lastName}`.trim();
-        const newAd = {
-            id: Date.now(),
+        // Save all completed form data before asking the customer to sign in.
+        pendingAdDraft = {
             category: $('post-category').value,
             brand, model,
             title: `${year} ${brand} ${model}${$('post-trim').value ? ' ' + $('post-trim').value.trim() : ''}`,
@@ -2125,22 +2152,17 @@ document.addEventListener('DOMContentLoaded', () => {
             city: $('post-emirate').value,
             bodyType: $('post-body').value,
             inspected: false,
-            seller: fullName || 'Private Seller',
             phone: '971' + ($('post-phone').value.replace(/\D/g, '') || '501234567'),
             img: imgs[0] || makeImgs(brand + ' ' + model, '059669')[0],
-            images: imgs.length ? imgs : makeImgs(brand + ' ' + model, '059669')
+            images: imgs.length ? imgs : makeImgs(brand + ' ' + model, '059669'),
+            selectedPlan: document.querySelector('input[name="sub-plan"]:checked')?.value || 'Free Launch'
         };
-        listings.unshift(newAd);
-        myAdIds.push(newAd.id);
-        adImages = new Array(8).fill(null);
-        renderPostImageGrid();
-        $('post-step2-wrap').classList.add('hidden');
-        $('post-step1-form').classList.remove('hidden');
-        $('post-step1-form').reset();
-        $('post-bar-2').classList.replace('bg-emeraldUae-600', 'bg-slate-200');
-        renderHome();
-        showToast('Your CARVEX ad is now live!');
-        switchTab('home');
+        if (!isLoggedIn) {
+            showToast('Ad details saved. Please sign up or log in to publish.');
+            openModal('login-modal');
+            return;
+        }
+        publishPendingAd();
     });
 
     $('menu-avatar-input').addEventListener('change', e => {
