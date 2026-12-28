@@ -1,1272 +1,634 @@
-// ════════════════════════════════════════════════════════════════
-//  എന്റെ കട (Ente Kada) — Single File Full App
-//  Features: Dashboard • Billing • Credit • Stock • Expenses
-//            Daily Report • WhatsApp Reminder • Offline AI
-//  Run: flutter pub get && flutter run
-// ════════════════════════════════════════════════════════════════
+<!DOCTYPE html>
+<html lang="ml">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0F766E">
+<title>എന്റെ കട — Ente Kada</title>
+<style>
+:root{
+  --primary:#0F766E;--mint:#14B8A6;--amber:#D97706;--red:#DC2626;--info:#0284C7;
+  --ink:#0F172A;--muted:#64748B;--bg:#F5F8FA;--card:#fff;--line:#E6ECF2;
+  --shadow:0 8px 26px rgba(15,23,42,.055);--radius:20px
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"Noto Sans Malayalam","Anek Malayalam",Inter,system-ui,-apple-system,sans-serif;font-size:14px}
+button,input,select,textarea{font:inherit}
+button{cursor:pointer}
+button:disabled{opacity:.5;cursor:not-allowed}
+.hidden{display:none!important}
+.topbar{position:sticky;top:0;z-index:20;background:rgba(255,255,255,.94);backdrop-filter:blur(14px);border-bottom:1px solid var(--line);padding:12px max(16px,calc((100vw - 780px)/2))}
+.topbar-inner{display:flex;align-items:center;justify-content:space-between;gap:12px;max-width:760px;margin:auto}
+.brand{display:flex;align-items:center;gap:11px}
+.logo{width:44px;height:44px;border-radius:14px;background:linear-gradient(135deg,var(--primary),var(--mint));display:grid;place-items:center;color:#fff;font-size:23px;box-shadow:0 8px 18px rgba(15,118,110,.2)}
+.brand h1{font-size:18px;margin:0;font-weight:900}
+.brand small{display:block;color:var(--muted);font-size:11px;margin-top:2px}
+.icon-btn{width:42px;height:42px;border:0;border-radius:14px;background:#ECFDF5;color:var(--primary);font-size:20px;font-weight:900}
+main{max-width:760px;margin:auto;padding:16px 16px 105px}
+.page-title{font-size:22px;font-weight:900;margin:3px 0 16px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);padding:16px;margin-bottom:12px}
+.hero{color:#fff;border:0;background:linear-gradient(135deg,#0F766E,#14B8A6);padding:22px;border-radius:25px;box-shadow:0 16px 32px rgba(15,118,110,.2)}
+.hero-label{font-size:13px;color:#D7FFFA}
+.hero-value{font-size:35px;font-weight:900;margin:6px 0 18px;letter-spacing:-1px}
+.hero-stats{display:grid;grid-template-columns:repeat(4,1fr);gap:7px}
+.hero-stat{background:rgba(255,255,255,.14);border-radius:13px;padding:10px 5px;text-align:center}
+.hero-stat span{font-size:10px;color:#E5FFFC;display:block}
+.hero-stat b{font-size:13px;display:block;margin-top:5px}
+.section-head{display:flex;align-items:center;justify-content:space-between;margin:21px 0 11px}
+.section-head h2{font-size:16px;margin:0;font-weight:900}
+.link-btn{border:0;background:none;color:var(--primary);font-weight:800}
+.quick-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:9px}
+.quick{border:1px solid var(--line);background:#fff;border-radius:18px;padding:13px 5px;color:var(--ink);font-size:11px;font-weight:800}
+.quick i{width:39px;height:39px;border-radius:12px;margin:0 auto 8px;display:grid;place-items:center;font-style:normal;font-size:20px}
+.green-bg{background:#ECFDF5;color:var(--primary)}.amber-bg{background:#FFFBEB;color:var(--amber)}
+.red-bg{background:#FEF2F2;color:var(--red)}.blue-bg{background:#EFF6FF;color:var(--info)}
+.banner{background:#FFFBEB;border:1px solid #FDE68A;border-radius:18px;padding:14px;margin-top:14px;display:flex;align-items:center;gap:10px}
+.banner div{flex:1}.banner b{display:block}.banner small{color:#92400E}
+.row{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.row-start{display:flex;align-items:center;gap:12px}
+.grow{flex:1}.muted{color:var(--muted)}.small{font-size:12px}
+.amount{font-weight:900;font-size:17px;white-space:nowrap}
+.good{color:var(--primary)}.warn{color:var(--amber)}.bad{color:var(--red)}
+.avatar{width:42px;height:42px;flex:none;border-radius:13px;display:grid;place-items:center;font-size:20px;background:#ECFDF5;color:var(--primary)}
+.badge{display:inline-block;padding:4px 9px;border-radius:99px;font-size:10px;font-weight:800}
+.badge.good{background:#ECFDF5}.badge.warn{background:#FFFBEB}.badge.bad{background:#FEF2F2}
+.input,select,textarea{width:100%;border:1px solid #DCE5EE;border-radius:14px;padding:12px 13px;background:#fff;color:var(--ink);outline:none}
+.input:focus,select:focus,textarea:focus{border-color:var(--mint);box-shadow:0 0 0 3px rgba(20,184,166,.1)}
+label{display:block;font-size:12px;font-weight:800;margin:11px 0 6px}
+.btn{border:0;border-radius:15px;padding:13px 16px;font-weight:850;background:var(--primary);color:#fff;display:inline-flex;justify-content:center;align-items:center;gap:7px}
+.btn-soft{background:#F1F5F9;color:var(--ink)}
+.btn-outline{background:#fff;color:var(--primary);border:1px solid #B9E4DE}
+.btn-red{background:var(--red)}
+.btn-green{background:#16A34A}
+.btn-block{width:100%}
+.btn-sm{padding:9px 11px;font-size:12px;border-radius:11px}
+.actions{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap}
+.actions>*{flex:1}
+.tabs{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;background:#EEF2F6;border-radius:15px;padding:4px;margin-bottom:14px}
+.tab{border:0;border-radius:11px;padding:10px 5px;background:transparent;color:var(--muted);font-weight:800}
+.tab.active{background:#fff;color:var(--primary);box-shadow:0 3px 10px rgba(0,0,0,.06)}
+.summary-card{background:#FFFBEB;border-color:#FDE68A}
+.summary-value{font-size:26px;font-weight:900;color:var(--amber)}
+.sticky-total{position:sticky;bottom:84px;background:#fff;border:1px solid var(--line);box-shadow:0 -8px 24px rgba(15,23,42,.08);border-radius:20px;padding:15px;z-index:5}
+.big-total{font-size:25px;font-weight:900;color:var(--primary)}
+.qty{display:flex;align-items:center;gap:9px}
+.qty button{width:31px;height:31px;border:0;border-radius:10px;background:#F1F5F9;font-weight:900;font-size:18px}
+.qty b{min-width:18px;text-align:center}
+.menu-item{width:100%;border:0;background:#fff;border-bottom:1px solid var(--line);padding:16px;display:flex;align-items:center;gap:12px;text-align:left;color:var(--ink)}
+.menu-item:first-child{border-radius:20px 20px 0 0}.menu-item:last-child{border:0;border-radius:0 0 20px 20px}
+.menu-item:only-child{border-radius:20px}
+.menu-text{flex:1}.menu-text b{display:block}.menu-text small{color:var(--muted)}
+.bottom-nav{position:fixed;bottom:0;left:0;right:0;z-index:30;background:rgba(255,255,255,.97);border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(5,1fr);padding:7px max(6px,calc((100vw - 760px)/2)) max(8px,env(safe-area-inset-bottom))}
+.nav-btn{border:0;background:transparent;color:var(--muted);font-size:10px;font-weight:700;padding:5px 2px}
+.nav-btn i{display:block;font-style:normal;font-size:21px;margin-bottom:2px}
+.nav-btn.active{color:var(--primary);font-weight:900}
+.fab{position:fixed;right:max(18px,calc((100vw - 740px)/2));bottom:90px;z-index:25;border:0;border-radius:20px;background:var(--primary);color:#fff;padding:14px 17px;box-shadow:0 12px 25px rgba(15,118,110,.3);font-weight:850}
+.modal-backdrop{position:fixed;inset:0;background:rgba(15,23,42,.48);backdrop-filter:blur(3px);z-index:100;display:flex;align-items:flex-end;justify-content:center;padding:12px}
+.modal{background:#fff;width:100%;max-width:560px;max-height:88vh;overflow:auto;border-radius:25px;padding:19px;box-shadow:0 25px 70px rgba(0,0,0,.25)}
+.modal-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}
+.modal-head h3{margin:0;font-size:18px}
+.close{border:0;background:#F1F5F9;width:34px;height:34px;border-radius:11px;font-size:19px}
+.picker-row{padding:12px 0;border-bottom:1px solid var(--line)}
+.picker-row:last-child{border:0}
+.toast{position:fixed;left:50%;bottom:92px;transform:translateX(-50%) translateY(20px);background:#0F172A;color:#fff;padding:12px 18px;border-radius:14px;z-index:200;opacity:0;pointer-events:none;transition:.25s;max-width:90vw;text-align:center;font-weight:700}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+.report{white-space:pre-line;font-family:inherit;line-height:1.65;background:#F8FAFC;padding:14px;border-radius:14px}
+.chat-list{display:flex;flex-direction:column;gap:10px;padding-bottom:14px}
+.msg{max-width:84%;padding:11px 14px;border-radius:18px;line-height:1.5;white-space:pre-line;word-break:break-word}
+.msg.ai{background:#fff;border:1px solid var(--line);align-self:flex-start;border-bottom-left-radius:5px}
+.msg.user{background:var(--primary);color:#fff;align-self:flex-end;border-bottom-right-radius:5px}
+.chips{display:flex;gap:7px;overflow:auto;padding-bottom:10px}
+.chip{white-space:nowrap;border:1px solid #BFE8E2;background:#F0FDFA;color:var(--primary);border-radius:99px;padding:8px 12px;font-size:12px;font-weight:700}
+.chat-box{position:sticky;bottom:82px;display:flex;gap:8px;background:var(--bg);padding:8px 0}
+.chat-box input{flex:1}
+.empty{text-align:center;color:var(--muted);padding:28px 12px}
+#printArea{display:none}
+@media(min-width:650px){
+ .modal-backdrop{align-items:center}
+ .sticky-total{bottom:88px}
+}
+@media(max-width:380px){
+ .hero-value{font-size:30px}.hero-stat b{font-size:11px}.quick{font-size:10px}
+}
+@media print{
+ body{background:#fff}
+ body>*{display:none!important}
+ #printArea{display:block!important;padding:20px;color:#000}
+ #printArea h2{margin-bottom:5px}
+}
+</style>
+</head>
+<body>
 
-import 'package:flutter/material.dart';
-import 'package:url_launcher/url_launcher.dart';
+<header class="topbar">
+  <div class="topbar-inner">
+    <div class="brand" style="cursor:pointer" onclick="go('home')">
+      <div class="logo">🏪</div>
+      <div><h1 id="brandName">എന്റെ കട</h1><small>Smart Shop Assistant • Offline Ready</small></div>
+    </div>
+    <button class="icon-btn" title="AI Assistant" onclick="go('ai')">✨</button>
+  </div>
+</header>
 
-void main() => runApp(const EnteKadaApp());
+<main id="view"></main>
 
-// ════════════════════════════════════════════════════════════════
-// 1. THEME — Brand Colors & Design Tokens
-// ════════════════════════════════════════════════════════════════
-class AppColors {
-  static const primary = Color(0xFF0F766E);
-  static const mint = Color(0xFF14B8A6);
-  static const amber = Color(0xFFD97706);
-  static const red = Color(0xFFDC2626);
-  static const info = Color(0xFF0284C7);
-  static const ink = Color(0xFF0F172A);
-  static const muted = Color(0xFF64748B);
-  static const bg = Color(0xFFF8FAFC);
-  static const surface = Color(0xFFFFFFFF);
-  static const line = Color(0xFFE2E8F0);
+<button class="fab hidden" id="fab" onclick="openAddProduct()">＋ സാധനം</button>
+
+<nav class="bottom-nav">
+  <button class="nav-btn active" data-tab="home" onclick="go('home')"><i>🏠</i>Home</button>
+  <button class="nav-btn" data-tab="bill" onclick="go('bill')"><i>🧾</i>Bill</button>
+  <button class="nav-btn" data-tab="credit" onclick="go('credit')"><i>👤</i>പറ്റ്</button>
+  <button class="nav-btn" data-tab="stock" onclick="go('stock')"><i>📦</i>Stock</button>
+  <button class="nav-btn" data-tab="more" onclick="go('more')"><i>▦</i>More</button>
+</nav>
+
+<div id="modalRoot"></div>
+<div class="toast" id="toast"></div>
+<div id="printArea"></div>
+<input type="file" id="importFile" accept="application/json" class="hidden" onchange="importBackup(event)">
+
+<script>
+/* ================= DATA & STORAGE ================= */
+const STORE_KEY = "ente_kada_data_v1";
+const todayKey = (d=new Date()) => `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`;
+const uid = () => Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+const money = n => "₹" + Number(n||0).toLocaleString("en-IN",{maximumFractionDigits:2});
+const esc = s => String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const isToday = value => value && value.slice(0,10)===todayKey();
+
+function initialData(){
+  const now = new Date().toISOString();
+  return {
+    settings:{shopName:"എന്റെ കട",ownerPhone:"919876543210",geminiKey:"",autoReport:true,autoCreditReminder:true},
+    nextBill:101,
+    products:[
+      {id:"p1",name:"അരി 1kg",price:54,stock:40,low:10},
+      {id:"p2",name:"വെളിച്ചെണ്ണ 1L",price:185,stock:25,low:5},
+      {id:"p3",name:"പഞ്ചസാര 1kg",price:46,stock:3,low:8},
+      {id:"p4",name:"ചായ 250g",price:120,stock:18,low:5},
+      {id:"p5",name:"സോപ്പ്",price:35,stock:0,low:5}
+    ],
+    customers:[
+      {id:"c1",name:"രവി കുമാർ",phone:"919876543210",credit:1250},
+      {id:"c2",name:"മേരി",phone:"919876509876",credit:680},
+      {id:"c3",name:"സാജു",phone:"919654321098",credit:0}
+    ],
+    bills:[{id:"b1",no:100,customerName:"Walk-in",mode:"Cash",total:228,time:now,items:[{name:"അരി 1kg",qty:2,price:54},{name:"ചായ 250g",qty:1,price:120}]}],
+    expenses:[
+      {id:"e1",title:"ഹോൾസെയിൽ പർച്ചേസ്",category:"Purchase",amount:3400,time:now},
+      {id:"e2",title:"കറണ്ട് ബിൽ",category:"Electricity",amount:850,time:now}
+    ],
+    creditPayments:[]
+  };
+}
+function loadData(){
+  try{
+    const parsed = JSON.parse(localStorage.getItem(STORE_KEY));
+    if(!parsed) return initialData();
+    const base=initialData();
+    return {...base,...parsed,settings:{...base.settings,...parsed.settings}};
+  }catch(e){return initialData()}
+}
+let db = loadData();
+function save(){try{localStorage.setItem(STORE_KEY,JSON.stringify(db))}catch(e){toast("Browser storage full — Backup download ചെയ്യൂ")}updateBrand()}
+function updateBrand(){$("brandName").textContent=db.settings.shopName}
+const $ = id => document.getElementById(id);
+
+let page = "home", creditFilter="", stockFilter="", billMode="Cash", billCustomer="", cart=[];
+let aiMessages=[{role:"ai",text:"നമസ്കാരം! 🙏 ഞാൻ എന്റെ കട AI അസിസ്റ്റന്റ്.\n\nഇന്നത്തെ വിൽപ്പന, പറ്റ്, സ്റ്റോക്ക്, ചെലവ്, ലാഭം എന്നിവ ചോദിക്കാം."}];
+let toastTimer;
+
+function toast(text){
+  clearTimeout(toastTimer);
+  $("toast").textContent=text;$("toast").classList.add("show");
+  toastTimer=setTimeout(()=>$("toast").classList.remove("show"),3200);
+}
+function totals(){
+  const bills=db.bills.filter(b=>isToday(b.time));
+  const sales=bills.reduce((s,b)=>s+b.total,0);
+  const creditSales=bills.filter(b=>b.mode==="Credit").reduce((s,b)=>s+b.total,0);
+  const creditCollected=db.creditPayments.filter(p=>isToday(p.time)).reduce((s,p)=>s+p.amount,0);
+  const collection=sales-creditSales+creditCollected;
+  const expenses=db.expenses.filter(e=>isToday(e.time)).reduce((s,e)=>s+e.amount,0);
+  const pending=db.customers.reduce((s,c)=>s+c.credit,0);
+  const low=db.products.filter(p=>p.stock<=p.low);
+  return {bills,sales,creditSales,creditCollected,collection,expenses,pending,low,profit:collection-expenses};
 }
 
-ThemeData buildAppTheme() {
-  return ThemeData(
-    useMaterial3: true,
-    scaffoldBackgroundColor: AppColors.bg,
-    colorScheme: ColorScheme.fromSeed(
-      seedColor: AppColors.primary,
-      primary: AppColors.primary,
-      surface: AppColors.surface,
-    ),
-    appBarTheme: const AppBarTheme(
-      backgroundColor: AppColors.surface,
-      foregroundColor: AppColors.ink,
-      elevation: 0,
-      scrolledUnderElevation: 0,
-      centerTitle: false,
-    ),
-    cardTheme: CardTheme(
-      color: AppColors.surface,
-      elevation: 0,
-      margin: EdgeInsets.zero,
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(18),
-        side: const BorderSide(color: AppColors.line),
-      ),
-    ),
-  );
+function go(target){
+  page=target;
+  document.querySelectorAll(".nav-btn").forEach(b=>b.classList.toggle("active",b.dataset.tab===target));
+  $("fab").classList.toggle("hidden",target!=="stock");
+  render();window.scrollTo(0,0);
+}
+function render(){
+  updateBrand();
+  const map={home:homeView,bill:billView,credit:creditView,stock:stockView,more:moreView,expenses:expensesView,reports:reportsView,ai:aiView,settings:settingsView};
+  $("view").innerHTML=(map[page]||homeView)();
+  if(page==="ai") setTimeout(()=>{const el=$("chatEnd");if(el)el.scrollIntoView({behavior:"smooth"})},20);
 }
 
-class EnteKadaApp extends StatelessWidget {
-  const EnteKadaApp({super.key});
-  @override
-  Widget build(BuildContext context) {
-    return MaterialApp(
-      title: 'എന്റെ കട',
-      debugShowCheckedModeBanner: false,
-      theme: buildAppTheme(),
-      home: const MainShell(),
-    );
-  }
+/* ================= HOME ================= */
+function homeView(){
+  const t=totals();
+  return `
+  <div class="hero">
+    <div class="hero-label">ഇന്നത്തെ ആകെ കളക്ഷൻ • ${new Date().toLocaleDateString("ml-IN",{day:"numeric",month:"long"})}</div>
+    <div class="hero-value">${money(t.collection)}</div>
+    <div class="hero-stats">
+      <div class="hero-stat"><span>വിൽപ്പന</span><b>${money(t.sales)}</b></div>
+      <div class="hero-stat"><span>മൊത്തം പറ്റ്</span><b>${money(t.pending)}</b></div>
+      <div class="hero-stat"><span>ചെലവ്</span><b>${money(t.expenses)}</b></div>
+      <div class="hero-stat"><span>ബില്ലുകൾ</span><b>${t.bills.length}</b></div>
+    </div>
+  </div>
+  ${t.low.length?`<div class="banner"><span>⚠️</span><div><b>${t.low.length} സാധനങ്ങൾക്ക് സ്റ്റോക്ക് കുറവ്</b><small>${t.low.slice(0,3).map(p=>esc(p.name)).join(", ")}</small></div><button class="btn btn-sm" onclick="go('stock')">കാണുക</button></div>`:""}
+  <div class="section-head"><h2>വേഗത്തിലുള്ള സേവനങ്ങൾ</h2></div>
+  <div class="quick-grid">
+    <button class="quick" onclick="go('bill')"><i class="green-bg">🧾</i>പുതിയ ബിൽ</button>
+    <button class="quick" onclick="go('credit')"><i class="amber-bg">👤</i>പറ്റ്</button>
+    <button class="quick" onclick="openExpense()"><i class="red-bg">💸</i>ചെലവ്</button>
+    <button class="quick" onclick="go('stock')"><i class="blue-bg">📦</i>സ്റ്റോക്ക്</button>
+  </div>
+  <div class="section-head"><h2>സമീപകാല ബില്ലുകൾ</h2><button class="link-btn" onclick="go('reports')">റിപ്പോർട്ട്</button></div>
+  ${db.bills.length?db.bills.slice(0,7).map(billCard).join(""):`<div class="card empty">ഇതുവരെ ബില്ലുകൾ ഇല്ല</div>`}`;
+}
+function billCard(b){
+  return `<div class="card" style="cursor:pointer" onclick="showBill('${b.id}')">
+    <div class="row"><div class="row-start">
+      <div class="avatar ${b.mode==="Credit"?"amber-bg":"green-bg"}">${b.mode==="Credit"?"👤":"🧾"}</div>
+      <div><b>${esc(b.customerName)}</b><div class="small muted">ബിൽ #${b.no} • ${b.mode} • ${new Date(b.time).toLocaleTimeString("ml-IN",{hour:"2-digit",minute:"2-digit"})}</div></div>
+    </div><span class="amount ${b.mode==="Credit"?"warn":"good"}">${money(b.total)}</span></div>
+  </div>`;
 }
 
-// ════════════════════════════════════════════════════════════════
-// 2. MODELS
-// ════════════════════════════════════════════════════════════════
-class Product {
-  final int id;
-  String name;
-  double price;
-  int stock;
-  int lowAlert;
-  Product({
-    required this.id,
-    required this.name,
-    required this.price,
-    this.stock = 0,
-    this.lowAlert = 5,
-  });
-  bool get isLow => stock <= lowAlert;
-  bool get isOut => stock <= 0;
+/* ================= BILLING ================= */
+function billView(){
+  const cartTotal=cart.reduce((s,l)=>s+l.price*l.qty,0);
+  return `
+  <div class="page-title">പുതിയ ബിൽ</div>
+  <div class="tabs">
+    ${["Cash","UPI","Credit"].map(m=>`<button class="tab ${billMode===m?"active":""}" onclick="billMode='${m}';render()">${m}</button>`).join("")}
+  </div>
+  <div class="card row-start" style="cursor:pointer" onclick="openCustomerPicker()">
+    <div class="avatar">👤</div>
+    <div class="grow"><b>${billCustomer?esc(customerName(billCustomer)):"Walk-in Customer"}</b><div class="small muted">${billMode==="Credit"?"പറ്റ് ബില്ലിന് customer ആവശ്യം":"കസ്റ്റമർ മാറ്റാൻ click ചെയ്യുക"}</div></div>
+    <span>›</span>
+  </div>
+  <div class="section-head"><h2>സാധനങ്ങൾ (${cart.length})</h2><button class="btn btn-sm" onclick="openProductPicker()">＋ ചേർക്കുക</button></div>
+  ${cart.length?cart.map(l=>`<div class="card">
+    <div class="row">
+      <div class="grow"><b>${esc(l.name)}</b><div class="small muted">${money(l.price)} × ${l.qty}</div></div>
+      <div class="qty">
+        <button onclick="changeCart('${l.productId}',-1)">−</button><b>${l.qty}</b>
+        <button onclick="changeCart('${l.productId}',1)">＋</button>
+      </div>
+      <span class="amount" style="width:65px;text-align:right">${money(l.price*l.qty)}</span>
+    </div>
+  </div>`).join(""):`<div class="card empty">🛒<br><br>സാധനങ്ങൾ ചേർക്കുക<br><br><button class="btn" onclick="openProductPicker()">സാധനം തിരഞ്ഞെടുക്കുക</button></div>`}
+  <div class="sticky-total">
+    <div class="row"><span><b>ആകെ തുക</b><div class="small muted">${billMode} payment</div></span><span class="big-total">${money(cartTotal)}</span></div>
+    <div class="actions"><button class="btn btn-soft" onclick="cart=[];render()">Clear</button><button class="btn" onclick="saveBill()" ${cart.length?"":"disabled"}>✓ Save Bill</button></div>
+  </div>`;
+}
+function customerName(id){return db.customers.find(c=>c.id===id)?.name||""}
+function openProductPicker(){
+  openModal("സാധനം തിരഞ്ഞെടുക്കുക",db.products.map(p=>`<div class="picker-row row">
+    <div><b>${esc(p.name)}</b><div class="small muted">Stock: ${p.stock} • ${money(p.price)}</div></div>
+    ${p.stock>0?`<button class="btn btn-sm" onclick="addCart('${p.id}')">＋ Add</button>`:`<span class="badge bad">തീർന്നു</span>`}
+  </div>`).join(""));
+}
+function addCart(id){
+  const p=db.products.find(x=>x.id===id);if(!p||p.stock<1)return;
+  const line=cart.find(x=>x.productId===id);
+  if(line){if(line.qty>=p.stock){toast("Stock വിലക്കൾ മികച്ചിരിക്കുന്നു");return}line.qty++}
+  else cart.push({productId:p.id,name:p.name,price:p.price,qty:1});
+  openProductPicker();
+}
+function changeCart(id,delta){
+  const line=cart.find(x=>x.productId===id),p=db.products.find(x=>x.id===id);if(!line)return;
+  line.qty+=delta;
+  if(line.qty<=0)cart=cart.filter(x=>x.productId!==id);
+  else if(p&&line.qty>p.stock){line.qty=p.stock;toast(`Stock-ൽ ${p.stock} മാത്രം ഉണ്ട്`)}
+  render();
+}
+function openCustomerPicker(){
+  openModal("കസ്റ്റമർ തിരഞ്ഞെടുക്കുക",
+    `<button class="menu-item" onclick="billCustomer='';closeModal();render()">👤 Walk-in Customer</button>`+
+    db.customers.map(c=>`<button class="menu-item" onclick="billCustomer='${c.id}';closeModal();render()"><div class="grow"><b>${esc(c.name)}</b><small>${esc(c.phone)}</small></div></button>`).join("")+
+    `<button class="btn btn-block" onclick="closeModal();openCustomer()">＋ പുതിയ കസ്റ്റമർ</button>`);
+}
+function saveBill(){
+  if(!cart.length)return toast("സാധനങ്ങൾ ചേർക്കുക");
+  let customer=db.customers.find(c=>c.id===billCustomer)||null;
+  if(billMode==="Credit"&&!customer)return toast("പറ്റ് ബില്ലിന് customer തിരഞ്ഞെടുക്കുക");
+  for(const l of cart){
+    const p=db.products.find(x=>x.id===l.productId);
+    if(!p||p.stock<l.qty)return toast(`${l.name}-ന്റെ stock കുറവാണ്`);
+  }
+  const total=cart.reduce((s,l)=>s+l.price*l.qty,0);
+  const bill={id:uid(),no:db.nextBill++,customerName:customer?customer.name:"Walk-in",mode:billMode,total,time:new Date().toISOString(),items:cart.map(l=>({name:l.name,qty:l.qty,price:l.price}))};
+  cart.forEach(l=>{const p=db.products.find(x=>x.id===l.productId);p.stock-=l.qty});
+  if(customer&&billMode==="Credit")customer.credit+=total;
+  db.bills.unshift(bill);save();
+  cart=[];billCustomer="";billMode="Cash";
+  const low=totals().low;
+  render();showBill(bill.id);
+  if(low.length)setTimeout(()=>toast("⚠️ സ്റ്റോക്ക് കുറവുള്ള സാധനങ്ങൾ ഉണ്ട്"),500);
+}
+function showBill(id){
+  const b=db.bills.find(x=>x.id===id);if(!b)return;
+  const txt=`🧾 *${db.settings.shopName}*\nബിൽ #${b.no}\n${new Date(b.time).toLocaleString("ml-IN")}\n────────────\n${b.items.map(i=>`${i.name} × ${i.qty} = ${money(i.qty*i.price)}`).join("\n")}\n────────────\n*ആകെ: ${money(b.total)}*\nPayment: ${b.mode}\nനന്ദി! 🙏`;
+  openModal(`ബിൽ #${b.no}`,`
+    <div class="report">${esc(txt.replace(/\*/g,""))}</div>
+    <div class="actions">
+      <button class="btn btn-soft" onclick="printBill('${b.id}')">🖨 Print</button>
+      <button class="btn btn-green" onclick='shareWhatsApp(${JSON.stringify(b.phone||db.settings.ownerPhone)},${JSON.stringify(txt)})'>WhatsApp</button>
+    </div>`);
+}
+function printBill(id){
+  const b=db.bills.find(x=>x.id===id);if(!b)return;
+  $("printArea").innerHTML=`<h2>${esc(db.settings.shopName)}</h2><div>ബിൽ #${b.no} • ${new Date(b.time).toLocaleString("ml-IN")}</div><hr><table style="width:100%;border-collapse:collapse">${b.items.map(i=>`<tr><td style="padding:8px 0">${esc(i.name)} × ${i.qty}</td><td style="text-align:right">${money(i.price*i.qty)}</td></tr>`).join("")}</table><hr><h3 style="text-align:right">Total: ${money(b.total)}</h3><p>Customer: ${esc(b.customerName)} • Payment: ${b.mode}</p>`;
+  window.print();
 }
 
-class Customer {
-  final int id;
-  String name;
-  String phone; // format: 91XXXXXXXXXX
-  double credit;
-  Customer({required this.id, required this.name, required this.phone, this.credit = 0});
+/* ================= CREDIT ================= */
+function creditView(){
+  const list=db.customers.filter(c=>(c.name+c.phone).toLowerCase().includes(creditFilter.toLowerCase())).sort((a,b)=>b.credit-a.credit);
+  return `<div class="page-title">പറ്റ് ബുക്ക്</div>
+  <div class="card summary-card row"><span><b>മൊത്തം പറ്റ്</b><div class="small muted">${db.customers.filter(c=>c.credit>0).length} പേർക്ക് ബാക്കി</div></span><span class="summary-value">${money(totals().pending)}</span></div>
+  <div class="actions" style="margin-bottom:14px"><input class="input" placeholder="🔍 പേര് / ഫോൺ തിരയുക" value="${esc(creditFilter)}" oninput="creditFilter=this.value;render()" autofocus></div>
+  <div class="actions" style="margin:0 0 14px"><button class="btn btn-sm btn-soft" onclick="sendBulkReminders()">📲 Pending reminders</button><button class="btn btn-sm btn-outline" onclick="openCustomer()">＋ പുതിയ customer</button></div>
+  ${list.length?list.map(c=>`<div class="card">
+    <div class="row"><div><b style="font-size:16px">${esc(c.name)}</b><div class="small muted">${esc(c.phone)}</div></div>
+    <span class="amount ${c.credit>0?"warn":"good"}">${c.credit>0?money(c.credit):"✓ Clear"}</span></div>
+    ${c.credit>0?`<div class="actions"><button class="btn btn-sm btn-outline" onclick="collectCredit('${c.id}')">പണം വാങ്ങുക</button><button class="btn btn-sm btn-green" onclick="remindCustomer('${c.id}')">WhatsApp</button></div>`:""}
+  </div>`).join(""):`<div class="card empty">Customer ഇല്ല</div>`}`;
+}
+function normalizePhone(phone){
+  let p=String(phone||"").replace(/\D/g,"");
+  if(p.length===10)p="91"+p;
+  return p;
+}
+function remindCustomer(id){
+  const c=db.customers.find(x=>x.id===id);if(!c)return;
+  const msg=`നമസ്കാരം ${c.name} 👋\n${db.settings.shopName}-ൽ നിങ്ങളുടെ ബാക്കി തുക ${money(c.credit)} ആണ്.\nസൗകര്യപ്രദമായ സമയത്ത് അടയ്ക്കാൻ മറക്കരുത്. നന്ദി! 🙏`;
+  shareWhatsApp(c.phone,msg);
+}
+function sendBulkReminders(){
+  const due=db.customers.filter(c=>c.credit>0);
+  if(!due.length)return toast("Pending credit ഇല്ല 👏");
+  openModal("Pending WhatsApp Reminders",`<p class="small muted">Browser security കാരണം ഓരോ message-നും അത് open ചെയ്ത ശേഷം Send അമർത്തണം. പൂർണ്ണ auto-send വേണമെങ്കിൽ WhatsApp Cloud API backend വേണം.</p>`+due.map(c=>`<button class="menu-item" onclick="remindCustomer('${c.id}')"><div class="grow"><b>${esc(c.name)}</b><small>${money(c.credit)}</small></div><span>Send ›</span></button>`).join(""));
+}
+function collectCredit(id){
+  const c=db.customers.find(x=>x.id===id);if(!c)return;
+  openModal("പണം വാങ്ങുക",`<p><b>${esc(c.name)}</b> • ബാക്കി ${money(c.credit)}</p>
+  <label>തുക</label><input class="input" id="payAmount" type="number" min="1" max="${c.credit}" value="${c.credit}">
+  <button class="btn btn-block" style="margin-top:16px" onclick="completeCollect('${c.id}')">സേവ് ചെയ്യുക</button>`);
+}
+function completeCollect(id){
+  const c=db.customers.find(x=>x.id===id);const amount=Number($("payAmount").value);
+  if(!amount||amount<=0)return toast("ശരിയായ തുക നൽകുക");
+  const actual=Math.min(amount,c.credit);c.credit-=actual;
+  db.creditPayments.unshift({id:uid(),customerId:id,amount:actual,time:new Date().toISOString()});
+  save();closeModal();render();toast(`${money(actual)} collect ചെയ്തു ✅`);
+}
+function openCustomer(){
+  openModal("പുതിയ കസ്റ്റമർ",`<label>പേര്</label><input class="input" id="custName" placeholder="കസ്റ്റമറിന്റെ പേര്">
+  <label>WhatsApp ഫോൺ നമ്പർ</label><input class="input" id="custPhone" inputmode="tel" placeholder="9876543210">
+  <button class="btn btn-block" style="margin-top:16px" onclick="addCustomer()">സേവ് ചെയ്യുക</button>`);
+}
+function addCustomer(){
+  const name=$("custName").value.trim(),phone=normalizePhone($("custPhone").value);
+  if(!name||phone.length<10)return toast("പേരും ശരിയായ ഫോൺ നമ്പറും നൽകുക");
+  db.customers.push({id:uid(),name,phone,credit:0});save();closeModal();render();toast("Customer ചേർത്തു ✅");
 }
 
-class BillLine {
-  final Product product;
-  int qty;
-  BillLine(this.product, this.qty);
-  double get total => product.price * qty;
+/* ================= STOCK ================= */
+function stockView(){
+  const filtered=db.products.filter(p=>!stockFilter||p.name.toLowerCase().includes(stockFilter.toLowerCase()));
+  return `<div class="page-title">സ്റ്റോക്ക്</div>
+  <input class="input" placeholder="🔍 സാധനം തിരയുക" value="${esc(stockFilter)}" oninput="stockFilter=this.value;render()" style="margin-bottom:13px">
+  ${filtered.map(p=>{
+    const out=p.stock<=0,low=p.stock<=p.low,label=out?"തീർന്നു":low?"കുറവാണ്":"ലഭ്യമാണ്";
+    return `<div class="card"><div class="row">
+      <div class="grow"><b style="font-size:15px">${esc(p.name)}</b><div class="small muted">വില: ${money(p.price)} • ബാക്കി: ${p.stock} • Alert: ${p.low}</div></div>
+      <span class="badge ${out?"bad":low?"warn":"good"}">${label}</span>
+    </div><div class="actions">
+      <button class="btn btn-sm btn-soft" onclick="openAddStock('${p.id}')">＋ Stock ചേർക്കുക</button>
+      <button class="btn btn-sm btn-outline" onclick="openEditProduct('${p.id}')">✎ Edit</button>
+    </div></div>`;
+  }).join("")}`;
+}
+function openAddStock(id){
+  const p=db.products.find(x=>x.id===id);
+  openModal(`${p.name} — Stock`,`<label>ചേർക്കേണ്ട എണ്ണം</label><input id="stockQty" class="input" type="number" min="1" value="10">
+  <button class="btn btn-block" style="margin-top:16px" onclick="addStock('${id}')">Stock Update ചെയ്യുക</button>`);
+}
+function addStock(id){
+  const p=db.products.find(x=>x.id===id),qty=Number($("stockQty").value);
+  if(qty<=0)return toast("ശരിയായ എണ്ണം നൽകുക");
+  p.stock+=qty;save();closeModal();render();toast("Stock update ചെയ്തു ✅");
+}
+function openAddProduct(){
+  openModal("പുതിയ സാധനം",`
+    <label>സാധനത്തിന്റെ പേര്</label><input class="input" id="prodName">
+    <label>വിൽപ്പന വില</label><input class="input" id="prodPrice" type="number" min="0">
+    <label>ആദ്യത്തെ stock</label><input class="input" id="prodStock" type="number" min="0">
+    <label>Low-stock alert limit</label><input class="input" id="prodLow" type="number" min="0" value="5">
+    <button class="btn btn-block" style="margin-top:16px" onclick="addProduct()">സേവ് ചെയ്യുക</button>`);
+}
+function addProduct(){
+  const name=$("prodName").value.trim(),price=Number($("prodPrice").value),stock=Number($("prodStock").value),low=Number($("prodLow").value);
+  if(!name||price<0||stock<0)return toast("വിവരങ്ങൾ ശരിയാക്കുക");
+  db.products.push({id:uid(),name,price,stock,low});save();closeModal();if(page!=="stock")go("stock");else render();toast("സാധനം ചേർത്തു ✅");
+}
+function openEditProduct(id){
+  const p=db.products.find(x=>x.id===id);
+  openModal("സാധനം Edit",`<label>പേര്</label><input class="input" id="editPName" value="${esc(p.name)}">
+  <label>വില</label><input class="input" id="editPPrice" type="number" value="${p.price}">
+  <label>Low-stock alert</label><input class="input" id="editPLow" type="number" value="${p.low}">
+  <button class="btn btn-block" style="margin-top:16px" onclick="editProduct('${id}')">സേവ് ചെയ്യുക</button>`);
+}
+function editProduct(id){
+  const p=db.products.find(x=>x.id===id);p.name=$("editPName").value.trim()||p.name;
+  p.price=Number($("editPPrice").value)||0;p.low=Number($("editPLow").value)||0;
+  save();closeModal();render();
 }
 
-class Bill {
-  final int no;
-  final String customerName;
-  final String mode; // Cash | UPI | Credit
-  final double total;
-  final DateTime time;
-  final List<BillLine> items;
-  Bill({
-    required this.no,
-    required this.customerName,
-    required this.mode,
-    required this.total,
-    required this.time,
-    required this.items,
-  });
+/* ================= EXPENSES & REPORTS ================= */
+function expensesView(){
+  const total=db.expenses.filter(e=>isToday(e.time)).reduce((s,e)=>s+e.amount,0);
+  return `<div class="page-title">ചെലവുകൾ</div>
+  <div class="card summary-card" style="background:#FEF2F2;border-color:#FECACA"><div class="row"><b>ഇന്നത്തെ ചെലവ്</b><span class="amount bad" style="font-size:25px">${money(total)}</span></div></div>
+  <button class="btn btn-red btn-block" onclick="openExpense()">＋ പുതിയ ചെലവ്</button><br>
+  ${db.expenses.map(e=>`<div class="card row"><div><b>${esc(e.title)}</b><div class="small muted">${esc(e.category)} • ${new Date(e.time).toLocaleDateString("en-IN")}</div></div><span class="amount bad">-${money(e.amount)}</span></div>`).join("")}`;
+}
+function openExpense(){
+  openModal("പുതിയ ചെലവ്",`<label>വിവരണം</label><input class="input" id="expTitle" placeholder="ഉദാ: അരി വാങ്ങിയത്">
+  <label>തുക</label><input class="input" id="expAmount" type="number" min="1">
+  <label>വിഭാഗം</label><select id="expCat">${["Purchase","Rent","Salary","Electricity","Transport","Repairs","Other"].map(x=>`<option>${x}</option>`).join("")}</select>
+  <button class="btn btn-red btn-block" style="margin-top:16px" onclick="addExpense()">സേവ് ചെയ്യുക</button>`);
+}
+function addExpense(){
+  const title=$("expTitle").value.trim(),amount=Number($("expAmount").value),category=$("expCat").value;
+  if(!title||amount<=0)return toast("വിവരണവും തുകയും നൽകുക");
+  db.expenses.unshift({id:uid(),title,amount,category,time:new Date().toISOString()});save();closeModal();render();toast("Expense സേവ് ചെയ്തു");
+}
+function reportsView(){
+  const t=totals();
+  return `<div class="page-title">റിപ്പോർട്ടുകൾ</div>
+  <div class="card"><div class="row"><span>ഇന്നത്തെ വിൽപ്പന</span><b>${money(t.sales)}</b></div><hr style="border:0;border-top:1px solid var(--line)">
+  <div class="row"><span>പറ്റ് വിൽപ്പന</span><b class="warn">${money(t.creditSales)}</b></div><hr style="border:0;border-top:1px solid var(--line)">
+  <div class="row"><span>പറ്റ് കളക്ഷൻ</span><b class="good">${money(t.creditCollected)}</b></div><hr style="border:0;border-top:1px solid var(--line)">
+  <div class="row"><span>ആകെ കളക്ഷൻ</span><b class="good">${money(t.collection)}</b></div><hr style="border:0;border-top:1px solid var(--line)">
+  <div class="row"><span>ചെലവ്</span><b class="bad">${money(t.expenses)}</b></div><hr style="border:0;border-top:1px solid var(--line)">
+  <div class="row"><span>ഏകദേശ കളക്ഷൻ ബാക്കി</span><b>${money(t.profit)}</b></div></div>
+  <div class="card"><h3 style="margin-top:0">Daily Closing Report</h3><div class="report">${esc(dailyReport())}</div>
+  <button class="btn btn-green btn-block" onclick="sendOwnerReport()">📲 Owner WhatsApp-ൽ അയക്കുക</button></div>`;
+}
+function dailyReport(){
+  const t=totals(),n=new Date();
+  return `📊 ${db.settings.shopName} — ഇന്നത്തെ റിപ്പോർട്ട്
+📅 ${n.getDate()}/${n.getMonth()+1}/${n.getFullYear()}
+────────────
+🧾 ബില്ലുകൾ: ${t.bills.length}
+💰 മൊത്തം വിൽപ്പന: ${money(t.sales)}
+🏦 പറ്റ് വിൽപ്പന: ${money(t.creditSales)}
+✅ പറ്റ് കളക്ഷൻ: ${money(t.creditCollected)}
+💸 ചെലവ്: ${money(t.expenses)}
+📈 ആകെ കളക്ഷൻ: ${money(t.collection)}
+────────────
+⏳ ബാക്കി പറ്റ്: ${money(t.pending)}
+${t.low.length?"📉 സ്റ്റോക്ക് കുറവ്: "+t.low.map(p=>`${p.name} (${p.stock})`).join(", ")+"\n":""}────────────
+നന്ദി! 🙏`;
+}
+function sendOwnerReport(){shareWhatsApp(db.settings.ownerPhone,dailyReport())}
+function shareWhatsApp(phone,message){
+  const p=normalizePhone(phone);
+  if(p.length<10)return toast("ആദ്യം Settings-ൽ owner WhatsApp number ശരിയാക്കുക");
+  window.open(`https://wa.me/${p}?text=${encodeURIComponent(message)}`,"_blank");
 }
 
-class Expense {
-  String title;
-  String category;
-  double amount;
-  DateTime time;
-  Expense({required this.title, required this.category, required this.amount, required this.time});
+/* ================= MORE / SETTINGS ================= */
+function moreView(){
+  return `<div class="page-title">കൂടുതൽ</div>
+  <div style="border:1px solid var(--line);border-radius:20px;overflow:hidden;margin-bottom:14px">
+    <button class="menu-item" onclick="go('reports')"><div class="avatar">📊</div><div class="menu-text"><b>Daily Closing Report</b><small>Owner WhatsApp report</small></div>›</button>
+    <button class="menu-item" onclick="go('ai')"><div class="avatar blue-bg">✨</div><div class="menu-text"><b>AI അസിസ്റ്റന്റ്</b><small>Online + Offline support</small></div>›</button>
+    <button class="menu-item" onclick="go('expenses')"><div class="avatar red-bg">💸</div><div class="menu-text"><b>ചെലവുകൾ</b><small>Expense management</small></div>›</button>
+    <button class="menu-item" onclick="sendBulkReminders()"><div class="avatar amber-bg">📲</div><div class="menu-text"><b>Auto WhatsApp Reminder Queue</b><small>Pending customers reminders</small></div>›</button>
+  </div>
+  <div style="border:1px solid var(--line);border-radius:20px;overflow:hidden;margin-bottom:14px">
+    <button class="menu-item" onclick="go('settings')"><div class="avatar">⚙️</div><div class="menu-text"><b>Settings</b><small>Shop, owner number, AI key</small></div>›</button>
+    <button class="menu-item" onclick="downloadBackup()"><div class="avatar">💾</div><div class="menu-text"><b>Backup Download</b><small>All data JSON file ആയി save ചെയ്യുക</small></div>›</button>
+    <button class="menu-item" onclick="$('importFile').click()"><div class="avatar">📂</div><div class="menu-text"><b>Restore Backup</b><small>മുൻപ് download ചെയ്ത backup load ചെയ്യുക</small></div>›</button>
+    <button class="menu-item" onclick="downloadThisApp()"><div class="avatar">⬇️</div><div class="menu-text"><b>index.html Download</b><small>ഈ app file തന്നെ download ചെയ്യുക</small></div>›</button>
+  </div>
+  <div class="small muted" style="text-align:center;margin-top:22px">എന്റെ കട v1.0 • Data ഈ browser-ൽ മാത്രം സൂക്ഷിക്കപ്പെടുന്നു</div>`;
+}
+function settingsView(){
+  const s=db.settings;
+  return `<div class="page-title">Settings</div><div class="card">
+  <label>കടയുടെ പേര്</label><input class="input" id="setShop" value="${esc(s.shopName)}">
+  <label>Owner WhatsApp നമ്പർ (91 ഉൾപ്പെടെ)</label><input class="input" id="setOwner" value="${esc(s.ownerPhone)}" inputmode="tel">
+  <label>Gemini API Key — optional, online AI-ന്</label><input class="input" id="setGemini" type="password" value="${esc(s.geminiKey)}" placeholder="Key ഇല്ലെങ്കിൽ offline AI ഉപയോഗിക്കും">
+  <p class="small muted">⚠️ API key public GitHub-ൽ commit ചെയ്യരുത്. Browser-ൽ സൂക്ഷിക്കുന്നത് ഈ device-ൽ മാത്രം.</p>
+  <label style="font-weight:600"><input type="checkbox" id="setAutoReport" ${s.autoReport?"checked":""} style="width:auto;margin-right:7px">രാത്രി 9 PM കഴിഞ്ഞ് daily report reminder (app open ആണെങ്കിൽ)</label>
+  <label style="font-weight:600"><input type="checkbox" id="setAutoCredit" ${s.autoCreditReminder?"checked":""} style="width:auto;margin-right:7px">Daily credit reminder notification (app open ആണെങ്കിൽ)</label>
+  <button class="btn btn-block" style="margin-top:17px" onclick="saveSettings()">Settings സേവ് ചെയ്യുക</button>
+  </div>
+  <div class="card"><b>പൂർണ്ണ Auto WhatsApp-നെ പറ്റി</b><p class="small muted" style="line-height:1.6">Browser-ൽ app close ആയിരിക്കുമ്പോൾ WhatsApp message സ്വയം അയക്കാൻ പറ്റില്ല. Official auto-send-ന് WhatsApp Business Cloud API + backend + scheduled server jobs ആവശ്യമാണ്. ഈ single file-ൽ one-tap reminders, owner report, app-open reminders എന്നിവ working ആയിട്ടുണ്ട്.</p></div>`;
+}
+function saveSettings(){
+  db.settings.shopName=$("setShop").value.trim()||"എന്റെ കട";
+  db.settings.ownerPhone=normalizePhone($("setOwner").value);
+  db.settings.geminiKey=$("setGemini").value.trim();
+  db.settings.autoReport=$("setAutoReport").checked;
+  db.settings.autoCreditReminder=$("setAutoCredit").checked;
+  save();render();toast("Settings സേവ് ചെയ്തു ✅");
 }
 
-// ════════════════════════════════════════════════════════════════
-// 3. DATA STORE — App-wide State (later replace with SQLite)
-// ════════════════════════════════════════════════════════════════
-class DataStore extends ChangeNotifier {
-  static final DataStore instance = DataStore._();
-  DataStore._() => _seed();
-
-  // ⚠️ Owner WhatsApp number — നിങ്ങളുടെ number ഇവിടെ മാറ്റുക
-  String ownerPhone = '919876543210';
-  String shopName = 'എന്റെ കട';
-
-  final products = <Product>[];
-  final customers = <Customer>[];
-  final bills = <Bill>[];
-  final expenses = <Expense>[];
-  int _billNo = 100;
-  int _id = 0;
-  int _nextId() => ++_id;
-
-  bool _isToday(DateTime d) {
-    final n = DateTime.now();
-    return d.year == n.year && d.month == n.month && d.day == n.day;
-  }
-
-  // ── Demo seed data ──
-  void _seed() {
-    products.addAll([
-      Product(id: _nextId(), name: 'അരി 1kg', price: 54, stock: 40, lowAlert: 10),
-      Product(id: _nextId(), name: 'വെളിച്ചെണ്ണ 1L', price: 185, stock: 25, lowAlert: 5),
-      Product(id: _nextId(), name: 'പഞ്ചസാര 1kg', price: 46, stock: 3, lowAlert: 8),
-      Product(id: _nextId(), name: 'ചായ 250g', price: 120, stock: 18, lowAlert: 5),
-      Product(id: _nextId(), name: 'സോപ്പ്', price: 35, stock: 0, lowAlert: 5),
-    ]);
-    customers.addAll([
-      Customer(id: _nextId(), name: 'രവി കുമാർ', phone: '919876543210', credit: 1250),
-      Customer(id: _nextId(), name: 'മേരി', phone: '919876509876', credit: 680),
-      Customer(id: _nextId(), name: 'സാജു', phone: '919654321098', credit: 0),
-    ]);
-    expenses.addAll([
-      Expense(title: 'ഹോൾസെയിൽ പർച്ചേസ്', category: 'Purchase', amount: 3400, time: DateTime.now()),
-      Expense(title: 'കറണ്ട് ബിൽ', category: 'Electricity', amount: 850, time: DateTime.now()),
-    ]);
-    // Demo bill — today
-    saveBill(
-      customer: null,
-      mode: 'Cash',
-      lines: [BillLine(products[0], 2), BillLine(products[3], 1)],
-    );
-  }
-
-  // ── Dashboard getters ──
-  double get todaySales =>
-      bills.where((b) => _isToday(b.time)).fold(0.0, (s, b) => s + b.total);
-  double get todayCreditSales => bills
-      .where((b) => _isToday(b.time) && b.mode == 'Credit')
-      .fold(0.0, (s, b) => s + b.total);
-  double get todayCollection => todaySales - todayCreditSales;
-  double get todayExpenses =>
-      expenses.where((e) => _isToday(e.time)).fold(0.0, (s, e) => s + e.amount);
-  double get pendingCredit => customers.fold(0.0, (s, c) => s + c.credit);
-  List<Product> get lowStock => products.where((p) => p.isLow).toList();
-  int get todayBillCount => bills.where((b) => _isToday(b.time)).length;
-
-  // ── Save bill → auto stock decrement + credit update ──
-  List<String> saveBill({
-    Customer? customer,
-    required String mode,
-    required List<BillLine> lines,
-  }) {
-    final total = lines.fold(0.0, (s, l) => s + l.total);
-    bills.insert(0, Bill(
-      no: ++_billNo,
-      customerName: customer?.name ?? 'Walk-in',
-      mode: mode,
-      total: total,
-      time: DateTime.now(),
-      items: List.from(lines),
-    ));
-
-    final alerts = <String>[];
-    for (final l in lines) {
-      l.product.stock -= l.qty; // 🔄 AUTO STOCK DETECTION
-      if (l.product.isOut) {
-        alerts.add('⚠️ ${l.product.name} തീർന്നു!');
-      } else if (l.product.isLow) {
-        alerts.add('📉 ${l.product.name} കുറവാണ് (${l.product.stock} ബാക്കി)');
-      }
-    }
-    if (mode == 'Credit' && customer != null) {
-      customer.credit += total;
-    }
-    notifyListeners();
-    return alerts;
-  }
-
-  void collectCredit(Customer c, double amount) {
-    c.credit = (c.credit - amount).clamp(0, double.infinity);
-    notifyListeners();
-  }
-
-  void addExpense(String title, String category, double amount) {
-    expenses.insert(0, Expense(title: title, category: category, amount: amount, time: DateTime.now()));
-    notifyListeners();
-  }
-
-  void addProduct(String name, double price, int stock, int lowAlert) {
-    products.add(Product(id: _nextId(), name: name, price: price, stock: stock, lowAlert: lowAlert));
-    notifyListeners();
-  }
-
-  void addStock(Product p, int qty) {
-    p.stock += qty;
-    notifyListeners();
-  }
-
-  void addCustomer(String name, String phone) {
-    customers.add(Customer(id: _nextId(), name: name, phone: phone));
-    notifyListeners();
-  }
-
-  // ── Daily Closing Report ──
-  String dailyReport() {
-    final n = DateTime.now();
-    final sb = StringBuffer()
-      ..writeln('📊 *$shopName — ഇന്നത്തെ റിപ്പോർട്ട്*')
-      ..writeln('📅 ${n.day}/${n.month}/${n.year}')
-      ..writeln('─────────────')
-      ..writeln('🧾 ബില്ലുകൾ: $todayBillCount')
-      ..writeln('💰 മൊത്തം വിൽപ്പന: ₹${todaySales.toStringAsFixed(0)}')
-      ..writeln('🏦 പറ്റ് വിൽപ്പന: ₹${todayCreditSales.toStringAsFixed(0)}')
-      ..writeln('💸 ചെലവ്: ₹${todayExpenses.toStringAsFixed(0)}')
-      ..writeln('📈 കളക്ഷൻ ആകെ: ₹${todayCollection.toStringAsFixed(0)}')
-      ..writeln('─────────────')
-      ..writeln('⏳ ബാക്കി പറ്റ്: ₹${pendingCredit.toStringAsFixed(0)}');
-    if (lowStock.isNotEmpty) {
-      sb.writeln('📉 സ്റ്റോക്ക് കുറവ്: ${lowStock.map((p) => p.name).join(', ')}');
-    }
-    sb.writeln('─────────────\n🙏 നന്ദി!');
-    return sb.toString();
-  }
-
-  // ── OFFLINE AI ASSISTANT (Intent Engine) ──
-  String aiReply(String query) {
-    final t = query.toLowerCase();
-
-    if (t.contains('വിറ്റ') || t.contains('വില്പന') || t.contains('sales')) {
-      return '🧾 ഇന്നത്തെ മൊത്തം വിൽപ്പന: *₹${todaySales.toStringAsFixed(0)}*\n'
-          'ബില്ലുകൾ: $todayBillCount nos';
-    }
-    if (t.contains('പറ്റ') || t.contains('credit') || t.contains('ബാക്കി')) {
-      final due = customers.where((c) => c.credit > 0).toList()
-        ..sort((a, b) => b.credit.compareTo(a.credit));
-      if (due.isEmpty) return '👏 ആരുടെയും പറ്റ് ഇല്ല!';
-      final list = due.take(5).map((c) => '• ${c.name}: ₹${c.credit.toStringAsFixed(0)}').join('\n');
-      return '💰 മൊത്തം പറ്റ്: *₹${pendingCredit.toStringAsFixed(0)}*\n$list';
-    }
-    if (t.contains('സ്റ്റോക്ക') || t.contains('stock') || t.contains('സാധനം')) {
-      if (lowStock.isEmpty) return '✅ എല്ലാ സാധനങ്ങളും stock-ൽ ഉണ്ട്.';
-      return '📦 കുറവുള്ളവ:\n' +
-          lowStock.map((p) => '• ${p.name}: ${p.stock} ബാക്കി').join('\n');
-    }
-    if (t.contains('ലാഭ') || t.contains('profit')) {
-      final profit = todaySales - todayExpenses;
-      return '📈 ഇന്നത്തെ ഏകദേശ ലാഭം: *₹${profit.toStringAsFixed(0)}*\n'
-          '(വിൽപ്പന ₹${todaySales.toStringAsFixed(0)} − ചെലവ് ₹${todayExpenses.toStringAsFixed(0)})';
-    }
-    if (t.contains('ചെലവ') || t.contains('expense')) {
-      return '💸 ഇന്നത്തെ ചെലവ്: *₹${todayExpenses.toStringAsFixed(0)}*';
-    }
-    if (t.contains('റിപ്പോർട്ട്') || t.contains('report')) {
-      return dailyReport();
-    }
-    return '🤖 ഞാൻ offline mode-ൽ ആണ്. ചോദിക്കാം:\n'
-        '• "ഇന്ന് എത്ര വിറ്റു?"\n'
-        '• "പറ്റ് ആരൊക്കെ?"\n'
-        '• "സ്റ്റോക്ക് കുറവ്?"\n'
-        '• "ലാഭം എത്ര?"\n'
-        '• "റിപ്പോർട്ട്"';
-  }
+/* ================= AI ASSISTANT ================= */
+function aiView(){
+  return `<div class="page-title">✨ AI അസിസ്റ്റന്റ്</div>
+  <div class="small muted" style="margin-bottom:12px">${db.settings.geminiKey&&navigator.onLine?"🟢 Online AI enabled • Offline fallback ഉണ്ട്":"🟢 Offline AI mode • കടയുടെ data നേരിട്ട് വായിക്കും"}</div>
+  <div class="chips">
+    ${["ഇന്ന് എത്ര വിറ്റു?","പറ്റ് ആരൊക്കെ?","സ്റ്റോക്ക് കുറവ്?","ലാഭം എത്ര?","റിപ്പോർട്ട്"].map(q=>`<button class="chip" onclick="sendAI('${q}')">${q}</button>`).join("")}
+  </div>
+  <div class="chat-list" id="chatList">${aiMessages.map(m=>`<div class="msg ${m.role}">${esc(m.text)}</div>`).join("")}<div id="chatEnd"></div></div>
+  <div class="chat-box"><input class="input" id="aiInput" placeholder="മലയാളത്തിൽ ചോദ്യം ചോദിക്കുക..." onkeydown="if(event.key==='Enter')sendAI()"><button class="btn" onclick="sendAI()">➤</button></div>`;
 }
-
-// ── WhatsApp helper ──
-Future<void> sendWhatsApp(String phone, String message) async {
-  final uri = Uri.parse('https://wa.me/$phone?text=${Uri.encodeComponent(message)}');
-  await launchUrl(uri, mode: LaunchMode.externalApplication);
+function offlineAI(q){
+  const t=q.toLowerCase(),s=totals();
+  if(/വിറ്റ|വില്പന|വിൽപ്പന|sales/.test(t))return `🧾 ഇന്നത്തെ മൊത്തം വിൽപ്പന: ${money(s.sales)}\nബില്ലുകൾ: ${s.bills.length} • ആകെ കളക്ഷൻ: ${money(s.collection)}`;
+  if(/പറ്റ|credit|കടബാക്കി/.test(t)){
+    const due=db.customers.filter(c=>c.credit>0).sort((a,b)=>b.credit-a.credit);
+    return due.length?`💰 മൊത്തം പറ്റ്: ${money(s.pending)}\n\n${due.slice(0,8).map(c=>`• ${c.name}: ${money(c.credit)}`).join("\n")}`:"👏 ആരുടെയും പറ്റ് ഇല്ല!";
+  }
+  if(/സ്റ്റോക്ക|സ്റ്റോക്ക്|stock|സാധന/.test(t))
+    return s.low.length?`📦 കുറവുള്ള സാധനങ്ങൾ:\n\n${s.low.map(p=>`• ${p.name}: ${p.stock} ബാക്കി`).join("\n")}`:"✅ എല്ലാ സാധനങ്ങളും stock-ൽ ഉണ്ട്.";
+  if(/ലാഭ|profit/.test(t))return `📈 ഈ പ്രോഗ്രാം കണക്കാക്കുന്ന ഏകദേശ നഷ്ടം/ലാഭ സൂചിക: ${money(s.profit)}\n\n(ശരിയായ profit-ന് purchase cost വിവരങ്ങളും stock purchase tracking-ഉം ആവശ്യമാണ്. ഇവിടെ collection − expenses കണക്കാക്കിയിരിക്കുന്നു.)`;
+  if(/ചെലവ|expense/.test(t))return `💸 ഇന്നത്തെ ചെലവ്: ${money(s.expenses)}`;
+  if(/റിപ്പോർട്ട്|report/.test(t))return dailyReport();
+  return `🤖 ഇത് ഞാൻ offline-ൽ മനസ്സിലാക്കാൻ കഴിയുന്ന ചോദ്യങ്ങളാണ്:\n\n• ഇന്ന് എത്ര വിറ്റു?\n• പറ്റ് ആരൊക്കെ?\n• സ്റ്റോക്ക് കുറവ്?\n• ചെലവ് എത്ര?\n• റിപ്പോർട്ട്\n\nOnline AI ചോദ്യങ്ങൾക്ക് Settings-ൽ Gemini API key ചേർക്കാം.`;
 }
-
-// ════════════════════════════════════════════════════════════════
-// 4. MAIN SHELL — 5 Tab Navigation
-// ════════════════════════════════════════════════════════════════
-class MainShell extends StatefulWidget {
-  const MainShell({super.key});
-  @override
-  State<MainShell> createState() => _MainShellState();
-}
-
-class _MainShellState extends State<MainShell> {
-  int _index = 0;
-
-  @override
-  Widget build(BuildContext context) {
-    final pages = [
-      HomeScreen(onNavigate: (i) => setState(() => _index = i)),
-      const BillingScreen(),
-      const CreditScreen(),
-      const StockScreen(),
-      MoreScreen(onNavigate: (i) => setState(() => _index = i)),
-    ];
-    return Scaffold(
-      body: IndexedStack(index: _index, children: pages),
-      bottomNavigationBar: NavigationBar(
-        selectedIndex: _index,
-        onDestinationSelected: (i) => setState(() => _index = i),
-        backgroundColor: AppColors.surface,
-        indicatorColor: const Color(0xFFCCFBF1),
-        height: 70,
-        destinations: const [
-          NavigationDestination(icon: Icon(Icons.home_outlined), selectedIcon: Icon(Icons.home, color: AppColors.primary), label: 'Home'),
-          NavigationDestination(icon: Icon(Icons.receipt_long_outlined), selectedIcon: Icon(Icons.receipt_long, color: AppColors.primary), label: 'Bill'),
-          NavigationDestination(icon: Icon(Icons.account_balance_wallet_outlined), selectedIcon: Icon(Icons.account_balance_wallet, color: AppColors.primary), label: 'പറ്റ്'),
-          NavigationDestination(icon: Icon(Icons.inventory_2_outlined), selectedIcon: Icon(Icons.inventory_2, color: AppColors.primary), label: 'Stock'),
-          NavigationDestination(icon: Icon(Icons.grid_view_outlined), selectedIcon: Icon(Icons.grid_view, color: AppColors.primary), label: 'More'),
-        ],
-      ),
-    );
-  }
-}
-
-// ════════════════════════════════════════════════════════════════
-// 5. HOME — Dashboard
-// ════════════════════════════════════════════════════════════════
-class HomeScreen extends StatelessWidget {
-  final ValueChanged<int> onNavigate;
-  const HomeScreen({super.key, required this.onNavigate});
-
-  @override
-  Widget build(BuildContext context) {
-    final db = DataStore.instance;
-    return Scaffold(
-      appBar: AppBar(
-        title: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(db.shopName, style: const TextStyle(fontWeight: FontWeight.w900, fontSize: 19)),
-            const Text('ഇന്നത്തെ കണക്കുകൾ', style: TextStyle(fontSize: 12, color: AppColors.muted)),
-          ],
-        ),
-        actions: [
-          IconButton(
-            onPressed: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const AiChatScreen())),
-            icon: const Icon(Icons.smart_toy_outlined, color: AppColors.primary),
-          ),
-          IconButton(
-            onPressed: () => onNavigate(1),
-            icon: const Icon(Icons.add_circle, color: AppColors.primary, size: 28),
-          ),
-          const SizedBox(width: 8),
-        ],
-      ),
-      body: ListenableBuilder(
-        listenable: db,
-        builder: (context, _) => ListView(
-          padding: const EdgeInsets.all(16),
-          children: [
-            // ── Hero card ──
-            Container(
-              padding: const EdgeInsets.all(20),
-              decoration: BoxDecoration(
-                borderRadius: BorderRadius.circular(24),
-                gradient: const LinearGradient(
-                  colors: [AppColors.primary, AppColors.mint],
-                  begin: Alignment.topLeft,
-                  end: Alignment.bottomRight,
-                ),
-              ),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  const Text('ഇന്നത്തെ കളക്ഷൻ', style: TextStyle(color: Colors.white70, fontSize: 13)),
-                  const SizedBox(height: 6),
-                  Text('₹ ${db.todayCollection.toStringAsFixed(0)}',
-                      style: const TextStyle(color: Colors.white, fontSize: 34, fontWeight: FontWeight.w900)),
-                  const SizedBox(height: 16),
-                  Row(children: [
-                    _heroStat('വിൽപ്പന', '₹${db.todaySales.toStringAsFixed(0)}'),
-                    _heroStat('പറ്റ്', '₹${db.pendingCredit.toStringAsFixed(0)}'),
-                    _heroStat('ചെലവ്', '₹${db.todayExpenses.toStringAsFixed(0)}'),
-                    _heroStat('ബില്ല്', '${db.todayBillCount}'),
-                  ]),
-                ],
-              ),
-            ),
-
-            // ── Low stock alert banner ──
-            if (db.lowStock.isNotEmpty) ...[
-              const SizedBox(height: 14),
-              Container(
-                padding: const EdgeInsets.all(14),
-                decoration: BoxDecoration(
-                  color: const Color(0xFFFFFBEB),
-                  borderRadius: BorderRadius.circular(16),
-                  border: Border.all(color: const Color(0xFFFDE68A)),
-                ),
-                child: Row(children: [
-                  const Icon(Icons.warning_amber_rounded, color: AppColors.amber),
-                  const SizedBox(width: 10),
-                  Expanded(
-                    child: Text('${db.lowStock.length} സാധനങ്ങൾക്ക് സ്റ്റോക്ക് കുറവ്!',
-                        style: const TextStyle(fontWeight: FontWeight.w700, color: AppColors.ink)),
-                  ),
-                  TextButton(onPressed: () => onNavigate(3), child: const Text('കാണുക')),
-                ]),
-              ),
-            ],
-
-            const SizedBox(height: 20),
-            const Text('വേഗത്തിലുള്ള സേവനങ്ങൾ', style: TextStyle(fontSize: 16, fontWeight: FontWeight.w800)),
-            const SizedBox(height: 12),
-            Row(children: [
-              _quickAction('പുതിയ ബിൽ', Icons.receipt_long, AppColors.primary, const Color(0xFFECFDF5), () => onNavigate(1)),
-              _quickAction('പറ്റ്', Icons.person_outline, AppColors.amber, const Color(0xFFFFFBEB), () => onNavigate(2)),
-              _quickAction('ചെലവ്', Icons.payments_outlined, AppColors.red, const Color(0xFFFEF2F2), () => _showAddExpense(context)),
-              _quickAction('സ്റ്റോക്ക്', Icons.inventory_2_outlined, AppColors.info, const Color(0xFFEFF6FF), () => onNavigate(3)),
-            ]),
-
-            const SizedBox(height: 22),
-            const Text('സമീപകാല ബില്ലുകൾ', style: TextStyle(fontSize: 16, fontWeight: FontWeight.w800)),
-            const SizedBox(height: 10),
-            if (db.bills.isEmpty)
-              const Card(child: Padding(padding: EdgeInsets.all(20), child: Text('ഇന്ന് ബില്ലുകൾ ഇല്ല')))
-            else
-              ...db.bills.take(5).map((b) => Card(
-                    margin: const EdgeInsets.only(bottom: 10),
-                    child: ListTile(
-                      leading: CircleAvatar(
-                        backgroundColor: b.mode == 'Credit' ? const Color(0xFFFFFBEB) : const Color(0xFFECFDF5),
-                        child: Icon(b.mode == 'Credit' ? Icons.person : Icons.payments,
-                            color: b.mode == 'Credit' ? AppColors.amber : AppColors.primary),
-                      ),
-                      title: Text(b.customerName, style: const TextStyle(fontWeight: FontWeight.w700)),
-                      subtitle: Text('ബിൽ #${b.no} • ${b.mode} • ${b.time.hour}:${b.time.minute.toString().padLeft(2, '0')}',
-                          style: const TextStyle(fontSize: 12, color: AppColors.muted)),
-                      trailing: Text('₹${b.total.toStringAsFixed(0)}',
-                          style: TextStyle(
-                              fontWeight: FontWeight.w900, fontSize: 16,
-                              color: b.mode == 'Credit' ? AppColors.amber : AppColors.primary)),
-                    ),
-                  )),
-          ],
-        ),
-      ),
-    );
-  }
-
-  Widget _heroStat(String label, String value) {
-    return Expanded(
-      child: Container(
-        margin: const EdgeInsets.only(right: 6),
-        padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 4),
-        decoration: BoxDecoration(color: Colors.white.withOpacity(0.14), borderRadius: BorderRadius.circular(14)),
-        child: Column(children: [
-          Text(label, style: const TextStyle(color: Colors.white70, fontSize: 11)),
-          const SizedBox(height: 4),
-          Text(value, style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w800, fontSize: 13)),
-        ]),
-      ),
-    );
-  }
-
-  Widget _quickAction(String label, IconData icon, Color fg, Color bg, VoidCallback onTap) {
-    return Expanded(
-      child: GestureDetector(
-        onTap: onTap,
-        child: Container(
-          margin: const EdgeInsets.only(right: 8),
-          padding: const EdgeInsets.symmetric(vertical: 14),
-          decoration: BoxDecoration(
-            color: AppColors.surface,
-            borderRadius: BorderRadius.circular(18),
-            border: Border.all(color: AppColors.line),
-          ),
-          child: Column(children: [
-            Container(
-              width: 40, height: 40,
-              decoration: BoxDecoration(color: bg, borderRadius: BorderRadius.circular(12)),
-              child: Icon(icon, color: fg),
-            ),
-            const SizedBox(height: 8),
-            Text(label, style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w700)),
-          ]),
-        ),
-      ),
-    );
-  }
-}
-
-// ════════════════════════════════════════════════════════════════
-// 6. BILLING — New Bill (auto stock decrement + credit)
-// ════════════════════════════════════════════════════════════════
-class BillingScreen extends StatefulWidget {
-  const BillingScreen({super.key});
-  @override
-  State<BillingScreen> createState() => _BillingScreenState();
-}
-
-class _BillingScreenState extends State<BillingScreen> {
-  String _mode = 'Cash';
-  Customer? _customer;
-  final List<BillLine> _lines = [];
-
-  double get _total => _lines.fold(0.0, (s, l) => s + l.total);
-
-  void _pickProduct() {
-    final db = DataStore.instance;
-    showModalBottomSheet(
-      context: context,
-      isScrollControlled: true,
-      shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(24))),
-      builder: (_) => SafeArea(
-        child: ListView(
-          shrinkWrap: true,
-          padding: const EdgeInsets.all(16),
-          children: [
-            const Text('സാധനം തിരഞ്ഞെടുക്കുക', style: TextStyle(fontSize: 17, fontWeight: FontWeight.w800)),
-            const SizedBox(height: 10),
-            ...db.products.map((p) => ListTile(
-                  title: Text(p.name, style: const TextStyle(fontWeight: FontWeight.w700)),
-                  subtitle: Text('₹${p.price.toStringAsFixed(0)} • സ്റ്റോക്ക്: ${p.stock}'),
-                  trailing: p.isOut
-                      ? const Chip(label: Text('തീർന്നു'), backgroundColor: Color(0xFFFEF2F2))
-                      : const Icon(Icons.add_circle, color: AppColors.primary),
-                  onTap: p.isOut
-                      ? null
-                      : () {
-                          setState(() {
-                            final i = _lines.indexWhere((l) => l.product.id == p.id);
-                            if (i >= 0) {
-                              _lines[i].qty++;
-                            } else {
-                              _lines.add(BillLine(p, 1));
-                            }
-                          });
-                          Navigator.pop(context);
-                        },
-                )),
-          ],
-        ),
-      ),
-    );
-  }
-
-  void _pickCustomer() {
-    final db = DataStore.instance;
-    showModalBottomSheet(
-      context: context,
-      shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(24))),
-      builder: (_) => SafeArea(
-        child: ListView(
-          shrinkWrap: true,
-          padding: const EdgeInsets.all(16),
-          children: [
-            const Text('കസ്റ്റമർ', style: TextStyle(fontSize: 17, fontWeight: FontWeight.w800)),
-            const SizedBox(height: 10),
-            ...db.customers.map((c) => ListTile(
-                  leading: const CircleAvatar(backgroundColor: Color(0xFFECFDF5), child: Icon(Icons.person, color: AppColors.primary)),
-                  title: Text(c.name, style: const TextStyle(fontWeight: FontWeight.w700)),
-                  subtitle: Text(c.credit > 0 ? 'പറ്റ്: ₹${c.credit.toStringAsFixed(0)}' : c.phone),
-                  onTap: () {
-                    setState(() => _customer = c);
-                    Navigator.pop(context);
-                  },
-                )),
-          ],
-        ),
-      ),
-    );
-  }
-
-  void _saveBill() {
-    if (_lines.isEmpty) {
-      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('കുറഞ്ഞത് ഒരു സാധനം ചേർക്കുക')));
-      return;
-    }
-    if (_mode == 'Credit' && _customer == null) {
-      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('പറ്റ് ബില്ലിന് കസ്റ്റമറെ തിരഞ്ഞെടുക്കുക')));
-      return;
-    }
-    final alerts = DataStore.instance.saveBill(
-      customer: _customer,
-      mode: _mode,
-      lines: _lines.map((l) => BillLine(l.product, l.qty)).toList(),
-    );
-    setState(() {
-      _lines.clear();
-      _customer = null;
-      _mode = 'Cash';
+async function geminiAI(q){
+  const key=db.settings.geminiKey;if(!key||!navigator.onLine)return null;
+  const s=totals();
+  const context=`ഇന്നത്തെ വിൽപ്പന ${s.sales}, ആകെ കളക്ഷൻ ${s.collection}, ചെലവ് ${s.expenses}, മൊത്തം പറ്റ് ${s.pending}, കുറവുള്ള സ്റ്റോക്ക്: ${s.low.map(p=>p.name+"="+p.stock).join(", ")}`;
+  const prompt=`നീ "എന്റെ കട" കട് മാനേജ്മെന്റ് ആപ്പിന്റെ അസിസ്റ്റന്റ്. മലയാളത്തിൽ ചെറുതും വ്യക്തവുമായി ഉത്തരിക്കുക. കടയുടെ ഡാറ്റ: ${context}\n\nചോദ്യം: ${q}`;
+  try{
+    const r=await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key=${encodeURIComponent(key)}`,{
+      method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({contents:[{parts:[{text:prompt}]}]})
     });
-    ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-      backgroundColor: AppColors.primary,
-      content: Text('✅ ബിൽ സേവ് ചെയ്തു! ₹${_total.toStringAsFixed(0)}'
-          '${alerts.isNotEmpty ? '\n${alerts.join('\n')}' : ''}'),
-      duration: const Duration(seconds: 3),
-    ));
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: AppBar(title: const Text('പുതിയ ബിൽ', style: TextStyle(fontWeight: FontWeight.w900))),
-      body: Column(children: [
-        Expanded(
-          child: ListView(padding: const EdgeInsets.all(16), children: [
-            // Payment mode
-            Row(children: ['Cash', 'UPI', 'Credit'].map((m) {
-              final active = _mode == m;
-              return Expanded(
-                child: Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 4),
-                  child: ChoiceChip(
-                    label: Center(child: Text(m, style: TextStyle(fontWeight: FontWeight.w700, color: active ? AppColors.primary : AppColors.muted))),
-                    selected: active,
-                    selectedColor: const Color(0xFFCCFBF1),
-                    onSelected: (_) => setState(() => _mode = m),
-                  ),
-                ),
-              );
-            }).toList()),
-            const SizedBox(height: 14),
-
-            // Customer
-            Card(
-              child: ListTile(
-                leading: const CircleAvatar(backgroundColor: Color(0xFFECFDF5), child: Icon(Icons.person, color: AppColors.primary)),
-                title: Text(
-                  _mode == 'Credit'
-                      ? (_customer?.name ?? 'കസ്റ്റമറെ തിരഞ്ഞെടുക്കുക *')
-                      : (_customer?.name ?? 'Walk-in Customer'),
-                  style: const TextStyle(fontWeight: FontWeight.w700),
-                ),
-                subtitle: Text(_mode == 'Credit' ? 'പറ്റ് ബില്ലിന് നിർബന്ധം' : 'സാധാരണ ബിൽ',
-                    style: const TextStyle(fontSize: 12, color: AppColors.muted)),
-                trailing: const Icon(Icons.chevron_right),
-                onTap: _pickCustomer,
-              ),
-            ),
-            const SizedBox(height: 16),
-
-            Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
-              const Text('സാധനങ്ങൾ', style: TextStyle(fontSize: 16, fontWeight: FontWeight.w800)),
-              TextButton.icon(onPressed: _pickProduct, icon: const Icon(Icons.add), label: const Text('ചേർക്കുക')),
-            ]),
-
-            if (_lines.isEmpty)
-              const Card(child: Padding(padding: EdgeInsets.all(24), child: Center(child: Text('സാധനങ്ങൾ ചേർക്കുക ➕', style: TextStyle(color: AppColors.muted))))),
-
-            ..._lines.asMap().entries.map((e) {
-              final i = e.key;
-              final l = e.value;
-              return Card(
-                margin: const EdgeInsets.only(bottom: 10),
-                child: Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
-                  child: Row(children: [
-                    Expanded(
-                      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                        Text(l.product.name, style: const TextStyle(fontWeight: FontWeight.w700)),
-                        Text('₹${l.product.price.toStringAsFixed(0)} × ${l.qty}',
-                            style: const TextStyle(fontSize: 12, color: AppColors.muted)),
-                      ]),
-                    ),
-                    IconButton(
-                      icon: const Icon(Icons.remove_circle_outline),
-                      onPressed: () => setState(() {
-                        if (l.qty > 1) {
-                          l.qty--;
-                        } else {
-                          _lines.removeAt(i);
-                        }
-                      }),
-                    ),
-                    Text('${l.qty}', style: const TextStyle(fontWeight: FontWeight.w900, fontSize: 16)),
-                    IconButton(
-                      icon: const Icon(Icons.add_circle, color: AppColors.primary),
-                      onPressed: () {
-                        if (l.qty < l.product.stock) {
-                          setState(() => l.qty++);
-                        } else {
-                          ScaffoldMessenger.of(context).showSnackBar(
-                              SnackBar(content: Text('⚠️ സ്റ്റോക്ക് ${l.product.stock} മാത്രം ബാക്കി')));
-                        }
-                      },
-                    ),
-                    SizedBox(
-                      width: 60,
-                      child: Text('₹${l.total.toStringAsFixed(0)}',
-                          textAlign: TextAlign.right, style: const TextStyle(fontWeight: FontWeight.w900)),
-                    ),
-                  ]),
-                ),
-              );
-            }),
-          ]),
-        ),
-
-        // ── Sticky total + save ──
-        Container(
-          padding: const EdgeInsets.all(16),
-          decoration: const BoxDecoration(
-            color: AppColors.surface,
-            border: Border(top: BorderSide(color: AppColors.line)),
-          ),
-          child: SafeArea(
-            child: Column(children: [
-              Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
-                const Text('ആകെ തുക', style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700)),
-                Text('₹${_total.toStringAsFixed(0)}',
-                    style: const TextStyle(fontSize: 26, fontWeight: FontWeight.w900, color: AppColors.primary)),
-              ]),
-              const SizedBox(height: 12),
-              SizedBox(
-                width: double.infinity, height: 54,
-                child: FilledButton.icon(
-                  style: FilledButton.styleFrom(
-                    backgroundColor: AppColors.primary,
-                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-                  ),
-                  onPressed: _saveBill,
-                  icon: const Icon(Icons.check_circle_outline),
-                  label: const Text('Save Bill', style: TextStyle(fontSize: 17, fontWeight: FontWeight.w800)),
-                ),
-              ),
-            ]),
-          ),
-        ),
-      ]),
-    );
-  }
+    if(!r.ok)return null;
+    const data=await r.json();return data.candidates?.[0]?.content?.parts?.map(p=>p.text).join("")||null;
+  }catch(e){return null}
+}
+async function sendAI(preset){
+  const q=(preset||$("aiInput").value||"").trim();if(!q)return;
+  aiMessages.push({role:"user",text:q});
+  if(page!=="ai")page="ai";
+  aiMessages.push({role:"ai",text:"യോജിക്കുന്നു…"});
+  render();
+  const online=await geminiAI(q);
+  aiMessages[aiMessages.length-1]={role:"ai",text:online||offlineAI(q)};
+  render();
 }
 
-// ════════════════════════════════════════════════════════════════
-// 7. CREDIT — പറ്റ് ബുക്ക് + WhatsApp Reminder
-// ════════════════════════════════════════════════════════════════
-class CreditScreen extends StatefulWidget {
-  const CreditScreen({super.key});
-  @override
-  State<CreditScreen> createState() => _CreditScreenState();
+/* ================= BACKUP, APP DOWNLOAD, MODALS ================= */
+function download(name,content,type){
+  const blob=new Blob([content],{type}),url=URL.createObjectURL(blob),a=document.createElement("a");
+  a.href=url;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);
 }
+function downloadBackup(){download(`ente-kada-backup-${todayKey()}.json`,JSON.stringify(db,null,2),"application/json");toast("Backup download ചെയ്തു")}
+function downloadThisApp(){download("index.html","<!DOCTYPE html>\n"+document.documentElement.outerHTML,"text/html;charset=utf-8")}
+function importBackup(e){
+  const file=e.target.files[0];if(!file)return;
+  const r=new FileReader();
+  r.onload=()=>{try{const data=JSON.parse(r.result);if(!Array.isArray(data.products)||!Array.isArray(data.bills))throw 0;db=data;save();closeModal();go("home");toast("Backup restore ചെയ്തു ✅")}catch(x){toast("Backup file ശരിയല്ല")}};r.readAsText(file);e.target.value="";
+}
+function openModal(title,html){
+  $("modalRoot").innerHTML=`<div class="modal-backdrop" onclick="if(event.target===this)closeModal()"><div class="modal"><div class="modal-head"><h3>${title}</h3><button class="close" onclick="closeModal()">×</button></div>${html}</div></div>`;
+}
+function closeModal(){$("modalRoot").innerHTML=""}
+document.addEventListener("keydown",e=>{if(e.key==="Escape")closeModal()});
 
-class _CreditScreenState extends State<CreditScreen> {
-  String _query = '';
-
-  void _collect(Customer c) {
-    final ctrl = TextEditingController(text: c.credit.toStringAsFixed(0));
-    showDialog(
-      context: context,
-      builder: (_) => AlertDialog(
-        title: Text('${c.name} — പണം വാങ്ങുക'),
-        content: TextField(
-          controller: ctrl,
-          keyboardType: TextInputType.number,
-          decoration: const InputDecoration(prefixText: '₹ ', labelText: 'തുക', border: OutlineInputBorder()),
-        ),
-        actions: [
-          TextButton(onPressed: () => Navigator.pop(context), child: const Text('റദ്ദാക്കുക')),
-          FilledButton(
-            style: FilledButton.styleFrom(backgroundColor: AppColors.primary),
-            onPressed: () {
-              final amt = double.tryParse(ctrl.text) ?? 0;
-              if (amt > 0) DataStore.instance.collectCredit(c, amt);
-              Navigator.pop(context);
-              ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('✅ ₹${amt.toStringAsFixed(0)} കളക്ട് ചെയ്തു')));
-            },
-            child: const Text('സേവ്'),
-          ),
-        ],
-      ),
-    );
+/* App-open automation: browser close ആയാൽ പ്രവർത്തിക്കില്ല */
+function automationCheck(){
+  const now=new Date(),day=todayKey(),flags=JSON.parse(localStorage.getItem("ente_kada_auto_flags")||"{}");
+  if(db.settings.autoCreditReminder&&now.getHours()>=10&&flags.credit!==day){
+    flags.credit=day;localStorage.setItem("ente_kada_auto_flags",JSON.stringify(flags));
+    const count=db.customers.filter(c=>c.credit>0).length;
+    if(count)toast(`📲 ${count} പേർക്ക് പറ്റ് ഉണ്ട് — More-ൽ Reminder Queue`);
   }
-
-  @override
-  Widget build(BuildContext context) {
-    final db = DataStore.instance;
-    return Scaffold(
-      appBar: AppBar(title: const Text('പറ്റ് ബുക്ക്', style: TextStyle(fontWeight: FontWeight.w900))),
-      body: ListenableBuilder(
-        listenable: db,
-        builder: (context, _) {
-          final list = db.customers
-              .where((c) => c.name.contains(_query) || c.phone.contains(_query))
-              .toList()
-            ..sort((a, b) => b.credit.compareTo(a.credit));
-          return ListView(padding: const EdgeInsets.all(16), children: [
-            // Summary card
-            Container(
-              padding: const EdgeInsets.all(18),
-              decoration: BoxDecoration(
-                color: const Color(0xFFFFFBEB),
-                borderRadius: BorderRadius.circular(20),
-                border: Border.all(color: const Color(0xFFFDE68A)),
-              ),
-              child: Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
-                const Text('മൊത്തം പറ്റ്', style: TextStyle(fontWeight: FontWeight.w700, fontSize: 15)),
-                Text('₹${db.pendingCredit.toStringAsFixed(0)}',
-                    style: const TextStyle(fontSize: 24, fontWeight: FontWeight.w900, color: AppColors.amber)),
-              ]),
-            ),
-            const SizedBox(height: 14),
-
-            TextField(
-              onChanged: (v) => setState(() => _query = v),
-              decoration: InputDecoration(
-                hintText: 'പേര് / ഫോൺ തിരയുക...',
-                prefixIcon: const Icon(Icons.search),
-                filled: true,
-                fillColor: AppColors.surface,
-                border: OutlineInputBorder(borderRadius: BorderRadius.circular(16), borderSide: BorderSide.none),
-              ),
-            ),
-            const SizedBox(height: 14),
-
-            ...list.map((c) => Card(
-                  margin: const EdgeInsets.only(bottom: 10),
-                  child: Padding(
-                    padding: const EdgeInsets.all(14),
-                    child: Column(children: [
-                      Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
-                        Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                          Text(c.name, style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 16)),
-                          Text(c.phone, style: const TextStyle(fontSize: 12, color: AppColors.muted)),
-                        ]),
-                        Text(
-                          c.credit > 0 ? '₹${c.credit.toStringAsFixed(0)}' : '✓ തീർന്നു',
-                          style: TextStyle(
-                            fontSize: 18, fontWeight: FontWeight.w900,
-                            color: c.credit > 0 ? AppColors.amber : AppColors.primary,
-                          ),
-                        ),
-                      ]),
-                      if (c.credit > 0) ...[
-                        const SizedBox(height: 10),
-                        Row(children: [
-                          Expanded(
-                            child: OutlinedButton.icon(
-                              onPressed: () => _collect(c),
-                              icon: const Icon(Icons.payments_outlined, size: 18),
-                              label: const Text('പണം വാങ്ങുക'),
-                            ),
-                          ),
-                          const SizedBox(width: 8),
-                          Expanded(
-                            child: FilledButton.icon(
-                              style: FilledButton.styleFrom(backgroundColor: const Color(0xFF16A34A)),
-                              onPressed: () => sendWhatsApp(
-                                c.phone,
-                                'നമസ്കാരം ${c.name} 👋\n${DataStore.instance.shopName}-ൽ നിങ്ങളുടെ ബാക്കി തുക ₹${c.credit.toStringAsFixed(0)} ആണ്.\nസൗകര്യപ്രദമായ സമയത്ത് അടയ്ക്കാൻ മറക്കരുത്. നന്ദി! 🙏',
-                              ),
-                              icon: const Icon(Icons.chat, size: 18),
-                              label: const Text('WhatsApp'),
-                            ),
-                          ),
-                        ]),
-                      ],
-                    ]),
-                  ),
-                )),
-          ]);
-        },
-      ),
-    );
+  if(db.settings.autoReport&&now.getHours()>=21&&flags.report!==day){
+    flags.report=day;localStorage.setItem("ente_kada_auto_flags",JSON.stringify(flags));
+    openModal("📊 Daily Closing Report Ready",`<div class="report">${esc(dailyReport())}</div><button class="btn btn-green btn-block" onclick="sendOwnerReport()">Owner WhatsApp-ൽ അയക്കുക</button>`);
   }
 }
-
-// ════════════════════════════════════════════════════════════════
-// 8. STOCK — Inventory + Auto Low-Stock Detection
-// ════════════════════════════════════════════════════════════════
-class StockScreen extends StatelessWidget {
-  const StockScreen({super.key});
-
-  void _addStock(BuildContext context, Product p) {
-    final ctrl = TextEditingController();
-    showDialog(
-      context: context,
-      builder: (_) => AlertDialog(
-        title: Text('${p.name} — സ്റ്റോക്ക് ചേർക്കുക'),
-        content: TextField(
-          controller: ctrl,
-          keyboardType: TextInputType.number,
-          decoration: const InputDecoration(labelText: 'എണ്ണം', border: OutlineInputBorder()),
-        ),
-        actions: [
-          TextButton(onPressed: () => Navigator.pop(context), child: const Text('റദ്ദാക്കുക')),
-          FilledButton(
-            style: FilledButton.styleFrom(backgroundColor: AppColors.primary),
-            onPressed: () {
-              final q = int.tryParse(ctrl.text) ?? 0;
-              if (q > 0) DataStore.instance.addStock(p, q);
-              Navigator.pop(context);
-            },
-            child: const Text('ചേർക്കുക'),
-          ),
-        ],
-      ),
-    );
-  }
-
-  void _addProduct(BuildContext context) {
-    final name = TextEditingController();
-    final price = TextEditingController();
-    final stock = TextEditingController();
-    showDialog(
-      context: context,
-      builder: (_) => AlertDialog(
-        title: const Text('പുതിയ സാധനം'),
-        content: Column(mainAxisSize: MainAxisSize.min, children: [
-          TextField(controller: name, decoration: const InputDecoration(labelText: 'പേര്', border: OutlineInputBorder())),
-          const SizedBox(height: 10),
-          TextField(controller: price, keyboardType: TextInputType.number, decoration: const InputDecoration(labelText: 'വില ₹', border: OutlineInputBorder())),
-          const SizedBox(height: 10),
-          TextField(controller: stock, keyboardType: TextInputType.number, decoration: const InputDecoration(labelText: 'സ്റ്റോക്ക്', border: OutlineInputBorder())),
-        ]),
-        actions: [
-          TextButton(onPressed: () => Navigator.pop(context), child: const Text('റദ്ദാക്കുക')),
-          FilledButton(
-            style: FilledButton.styleFrom(backgroundColor: AppColors.primary),
-            onPressed: () {
-              if (name.text.isNotEmpty) {
-                DataStore.instance.addProduct(
-                  name.text,
-                  double.tryParse(price.text) ?? 0,
-                  int.tryParse(stock.text) ?? 0,
-                  5,
-                );
-              }
-              Navigator.pop(context);
-            },
-            child: const Text('സേവ്'),
-          ),
-        ],
-      ),
-    );
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final db = DataStore.instance;
-    return Scaffold(
-      appBar: AppBar(title: const Text('സ്റ്റോക്ക്', style: TextStyle(fontWeight: FontWeight.w900))),
-      floatingActionButton: FloatingActionButton.extended(
-        backgroundColor: AppColors.primary,
-        foregroundColor: Colors.white,
-        onPressed: () => _addProduct(context),
-        icon: const Icon(Icons.add),
-        label: const Text('സാധനം'),
-      ),
-      body: ListenableBuilder(
-        listenable: db,
-        builder: (context, _) => ListView.builder(
-          padding: const EdgeInsets.all(16),
-          itemCount: db.products.length,
-          itemBuilder: (_, i) {
-            final p = db.products[i];
-            final color = p.isOut ? AppColors.red : (p.isLow ? AppColors.amber : AppColors.primary);
-            final status = p.isOut ? 'തീർന്നു' : (p.isLow ? 'കുറവാണ്' : 'ലഭ്യമാണ്');
-            return Card(
-              margin: const EdgeInsets.only(bottom: 10),
-              child: ListTile(
-                title: Text(p.name, style: const TextStyle(fontWeight: FontWeight.w700)),
-                subtitle: Text('വില: ₹${p.price.toStringAsFixed(0)} • ബാക്കി: ${p.stock}'),
-                trailing: Row(mainAxisSize: MainAxisSize.min, children: [
-                  Chip(
-                    label: Text(status, style: TextStyle(color: color, fontWeight: FontWeight.w700, fontSize: 11)),
-                    backgroundColor: color.withOpacity(0.1),
-                    side: BorderSide.none,
-                  ),
-                  IconButton(
-                    icon: const Icon(Icons.add_box_outlined, color: AppColors.primary),
-                    onPressed: () => _addStock(context, p),
-                  ),
-                ]),
-              ),
-            );
-          },
-        ),
-      ),
-    );
-  }
-}
-
-// ════════════════════════════════════════════════════════════════
-// 9. MORE — Report • AI • Expenses • Settings
-// ════════════════════════════════════════════════════════════════
-class MoreScreen extends StatelessWidget {
-  final ValueChanged<int> onNavigate;
-  const MoreScreen({super.key, required this.onNavigate});
-
-  void _showDailyReport(BuildContext context) {
-    final db = DataStore.instance;
-    showDialog(
-      context: context,
-      builder: (_) => AlertDialog(
-        title: const Text('📊 ഇന്നത്തെ റിപ്പോർട്ട്'),
-        content: SingleChildScrollView(child: Text(db.dailyReport())),
-        actions: [
-          TextButton(onPressed: () => Navigator.pop(context), child: const Text('അടയ്ക്കുക')),
-          FilledButton.icon(
-            style: FilledButton.styleFrom(backgroundColor: const Color(0xFF16A34A)),
-            onPressed: () => sendWhatsApp(db.ownerPhone, db.dailyReport()),
-            icon: const Icon(Icons.send, size: 18),
-            label: const Text('WhatsApp-ൽ അയക്കുക'),
-          ),
-        ],
-      ),
-    );
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: AppBar(title: const Text('കൂടുതൽ', style: TextStyle(fontWeight: FontWeight.w900))),
-      body: ListView(padding: const EdgeInsets.all(16), children: [
-        Card(child: Column(children: [
-          ListTile(
-            leading: const CircleAvatar(backgroundColor: Color(0xFFECFDF5), child: Icon(Icons.summarize, color: AppColors.primary)),
-            title: const Text('ഇന്നത്തെ ക്ലോസിംഗ് റിപ്പോർട്ട്', style: TextStyle(fontWeight: FontWeight.w700)),
-            subtitle: const Text('WhatsApp വഴി owner-ന് അയക്കാം', style: TextStyle(fontSize: 12)),
-            trailing: const Icon(Icons.chevron_right),
-            onTap: () => _showDailyReport(context),
-          ),
-          const Divider(height: 1),
-          ListTile(
-            leading: const CircleAvatar(backgroundColor: Color(0xFFEFF6FF), child: Icon(Icons.smart_toy, color: AppColors.info)),
-            title: const Text('AI അസിസ്റ്റന്റ്', style: TextStyle(fontWeight: FontWeight.w700)),
-            subtitle: const Text('ഓഫ്‌ലൈനിൽ ചോദ്യങ്ങൾക്ക് ഉത്തരം', style: TextStyle(fontSize: 12)),
-            trailing: const Icon(Icons.chevron_right),
-            onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const AiChatScreen())),
-          ),
-          const Divider(height: 1),
-          ListTile(
-            leading: const CircleAvatar(backgroundColor: Color(0xFFFEF2F2), child: Icon(Icons.payments, color: AppColors.red)),
-            title: const Text('ചെലവുകൾ', style: TextStyle(fontWeight: FontWeight.w700)),
-            trailing: const Icon(Icons.chevron_right),
-            onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const ExpensesScreen())),
-          ),
-          const Divider(height: 1),
-          const ListTile(
-            leading: CircleAvatar(backgroundColor: Color(0xFFF8FAFC), child: Icon(Icons.storefront, color: AppColors.muted)),
-            title: Text('കടയുടെ വിവരങ്ങൾ', style: TextStyle(fontWeight: FontWeight.w700)),
-            trailing: Icon(Icons.chevron_right),
-          ),
-        ])),
-        const SizedBox(height: 16),
-        const Center(child: Text('എന്റെ കട v1.0 • Made with ❤️ in Kerala', style: TextStyle(color: AppColors.muted, fontSize: 12))),
-      ]),
-    );
-  }
-}
-
-// ════════════════════════════════════════════════════════════════
-// 10. EXPENSES
-// ════════════════════════════════════════════════════════════════
-class ExpensesScreen extends StatelessWidget {
-  const ExpensesScreen({super.key});
-
-  @override
-  Widget build(BuildContext context) {
-    final db = DataStore.instance;
-    return Scaffold(
-      appBar: AppBar(title: const Text('ചെലവുകൾ', style: TextStyle(fontWeight: FontWeight.w900))),
-      floatingActionButton: FloatingActionButton(
-        backgroundColor: AppColors.red,
-        foregroundColor: Colors.white,
-        onPressed: () => _showAddExpense(context),
-        child: const Icon(Icons.add),
-      ),
-      body: ListenableBuilder(
-        listenable: db,
-        builder: (context, _) => ListView(padding: const EdgeInsets.all(16), children: [
-          Container(
-            padding: const EdgeInsets.all(18),
-            margin: const EdgeInsets.only(bottom: 14),
-            decoration: BoxDecoration(
-              color: const Color(0xFFFEF2F2),
-              borderRadius: BorderRadius.circular(20),
-              border: Border.all(color: const Color(0xFFFECACA)),
-            ),
-            child: Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
-              const Text('ഇന്നത്തെ ചെലവ്', style: TextStyle(fontWeight: FontWeight.w700, fontSize: 15)),
-              Text('₹${db.todayExpenses.toStringAsFixed(0)}',
-                  style: const TextStyle(fontSize: 24, fontWeight: FontWeight.w900, color: AppColors.red)),
-            ]),
-          ),
-          ...db.expenses.map((e) => Card(
-                margin: const EdgeInsets.only(bottom: 10),
-                child: ListTile(
-                  leading: const CircleAvatar(backgroundColor: Color(0xFFFEF2F2), child: Icon(Icons.payments_outlined, color: AppColors.red)),
-                  title: Text(e.title, style: const TextStyle(fontWeight: FontWeight.w700)),
-                  subtitle: Text(e.category, style: const TextStyle(fontSize: 12, color: AppColors.muted)),
-                  trailing: Text('-₹${e.amount.toStringAsFixed(0)}',
-                      style: const TextStyle(color: AppColors.red, fontWeight: FontWeight.w900, fontSize: 16)),
-                ),
-              )),
-        ]),
-      ),
-    );
-  }
-}
-
-void _showAddExpense(BuildContext context) {
-  final title = TextEditingController();
-  final amount = TextEditingController();
-  String category = 'Purchase';
-  showDialog(
-    context: context,
-    builder: (_) => StatefulBuilder(
-      builder: (context, setD) => AlertDialog(
-        title: const Text('പുതിയ ചെലവ്'),
-        content: Column(mainAxisSize: MainAxisSize.min, children: [
-          TextField(controller: title, decoration: const InputDecoration(labelText: 'വിവരണം', border: OutlineInputBorder())),
-          const SizedBox(height: 10),
-          TextField(controller: amount, keyboardType: TextInputType.number, decoration: const InputDecoration(labelText: 'തുക ₹', border: OutlineInputBorder())),
-          const SizedBox(height: 10),
-          DropdownButtonFormField<String>(
-            value: category,
-            decoration: const InputDecoration(labelText: 'വിഭാഗം', border: OutlineInputBorder()),
-            items: ['Purchase', 'Rent', 'Salary', 'Electricity', 'Transport', 'Other']
-                .map((c) => DropdownMenuItem(value: c, child: Text(c)))
-                .toList(),
-            onChanged: (v) => setD(() => category = v!),
-          ),
-        ]),
-        actions: [
-          TextButton(onPressed: () => Navigator.pop(context), child: const Text('റദ്ദാക്കുക')),
-          FilledButton(
-            style: FilledButton.styleFrom(backgroundColor: AppColors.red),
-            onPressed: () {
-              final amt = double.tryParse(amount.text) ?? 0;
-              if (title.text.isNotEmpty && amt > 0) {
-                DataStore.instance.addExpense(title.text, category, amt);
-              }
-              Navigator.pop(context);
-            },
-            child: const Text('സേവ്'),
-          ),
-        ],
-      ),
-    ),
-  );
-}
-
-// ════════════════════════════════════════════════════════════════
-// 11. AI ASSISTANT — Offline Intent Engine
-// ════════════════════════════════════════════════════════════════
-class AiChatScreen extends StatefulWidget {
-  const AiChatScreen({super.key});
-  @override
-  State<AiChatScreen> createState() => _AiChatScreenState();
-}
-
-class _AiChatScreenState extends State<AiChatScreen> {
-  final _ctrl = TextEditingController();
-  final List<Map<String, dynamic>> _messages = [
-    {'text': 'നമസ്കാരം! 🙏 ഞാൻ ${DataStore.instance.shopName} AI അസിസ്റ്റന്റ്.\nചോദിക്കൂ: "ഇന്ന് എത്ര വിറ്റു?", "പറ്റ് ആരൊക്കെ?", "സ്റ്റോക്ക് കുറവ്?"', 'user': false},
-  ];
-
-  void _send() {
-    final q = _ctrl.text.trim();
-    if (q.isEmpty) return;
-    setState(() {
-      _messages.add({'text': q, 'user': true});
-      _messages.add({'text': DataStore.instance.aiReply(q), 'user': false});
-    });
-    _ctrl.clear();
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: AppBar(
-        title: const Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          Text('AI അസിസ്റ്റന്റ്', style: TextStyle(fontWeight: FontWeight.w900)),
-          Text('🟢 Offline mode', style: TextStyle(fontSize: 11, color: AppColors.primary)),
-        ]),
-      ),
-      body: Column(children: [
-        Expanded(
-          child: ListView.builder(
-            padding: const EdgeInsets.all(16),
-            itemCount: _messages.length,
-            itemBuilder: (_, i) {
-              final m = _messages[i];
-              final isUser = m['user'] as bool;
-              return Align(
-                alignment: isUser ? Alignment.centerRight : Alignment.centerLeft,
-                child: Container(
-                  margin: const EdgeInsets.only(bottom: 10),
-                  padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
-                  constraints: BoxConstraints(maxWidth: MediaQuery.of(context).size.width * 0.78),
-                  decoration: BoxDecoration(
-                    color: isUser ? AppColors.primary : AppColors.surface,
-                    borderRadius: BorderRadius.circular(18).copyWith(
-                      bottomRight: isUser ? const Radius.circular(4) : null,
-                      bottomLeft: isUser ? null : const Radius.circular(4),
-                    ),
-                    border: isUser ? null : Border.all(color: AppColors.line),
-                  ),
-                  child: Text(m['text'] as String,
-                      style: TextStyle(color: isUser ? Colors.white : AppColors.ink, fontSize: 14, height: 1.4)),
-                ),
-              );
-            },
-          ),
-        ),
-        SafeArea(
-          child: Container(
-            padding: const EdgeInsets.all(12),
-            decoration: const BoxDecoration(color: AppColors.surface, border: Border(top: BorderSide(color: AppColors.line))),
-            child: Row(children: [
-              Expanded(
-                child: TextField(
-                  controller: _ctrl,
-                  onSubmitted: (_) => _send(),
-                  decoration: InputDecoration(
-                    hintText: 'ചോദ്യം ടൈപ്പ് ചെയ്യുക...',
-                    filled: true,
-                    fillColor: AppColors.bg,
-                    contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-                    border: OutlineInputBorder(borderRadius: BorderRadius.circular(24), borderSide: BorderSide.none),
-                  ),
-                ),
-              ),
-              const SizedBox(width: 8),
-              CircleAvatar(
-                backgroundColor: AppColors.primary,
-                radius: 24,
-                child: IconButton(icon: const Icon(Icons.send, color: Colors.white, size: 20), onPressed: _send),
-              ),
-            ]),
-          ),
-        ),
-      ]),
-    );
-  }
-}
+updateBrand();render();setTimeout(automationCheck,2000);setInterval(automationCheck,60000);
+</script>
+</body>
+</html>
